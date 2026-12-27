@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-27 r58"; }
+:root { --netfin-build: "2026-12-27 r59"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -6883,5 +6883,143 @@ body:has(.MuiAppBar-root) #slides-container .button-container :is(.detail-button
 @media only screen and (max-width: 400px) and (orientation: portrait) {
   body:has(.MuiAppBar-root) #slides-container .button-container .play-button {
     padding: 10px 20px !important;
+  }
+}
+
+/* C49. Card geometry tokens + 4px corners + row-title size (Phase 3B).
+   Live-verified selectors (1920x1080, r58):
+   - PART A `.cardScalable` (line 524): border-radius var(--largeRadius) = 1em
+     (14.88px), overflow hidden !important, shadow 0 0 .25em. No !important on
+     the radius, so this later, equal-specificity rule wins.
+   - PART A `.visualCardBox .cardScalable { border-radius: 0 !important }`
+     (paper lists) and `#castCollapsible .cardScalable { border-radius: 50% }`
+     (ID specificity) are deliberately left alone: 4px applies to media
+     shells only, never to paper lists or Cast & Crew avatars.
+   - `.cardImageContainer` / `.cardOverlayContainer` arrive at 2.976px
+     (0.2em) from the client; unified to the same token here.
+   - Gap: PART A line 1039 `.itemsContainer:not(.editorsChoiceItemsContainer)
+     { column-gap: var(--itemColumnGap) }` (1em = 14.88px on the Library
+     grid; home rails already run .5em via the line-1030 breakpoint). The
+     vertical-wrap rule below (equal specificity, later) tightens only the
+     Library/detail grid to 0.5em — card widths come from the --cardWidth
+     calc, not the gap, so PART A's column-count breakpoints are untouched,
+     and Top 10 inners (no .vertical-wrap) keep their numeral gutter math.
+   - Row titles: PART A `.sectionTitle` (line 320) sets 1.5em (22.32px),
+     padding 11.16px 0 7px max(0, 3.3%). Home titles go to 20px / 500 with
+     a 10px bottom pad (18px title-to-rail, incl. the 8px margin). */
+:root {
+  --netfin-card-radius: 4px;
+  --netfin-card-gap: 0.5em;
+  --netfin-row-title-size: 20px;
+  --netfin-row-title-weight: 500;
+}
+
+.cardScalable {
+  border-radius: var(--netfin-card-radius);
+}
+
+.cardImageContainer,
+.cardOverlayContainer {
+  border-radius: var(--netfin-card-radius);
+}
+
+/* Cast & Crew / guest-cast avatars stay circular (re-asserted; PART A's
+   ID-scoped 50% rule already wins, this guards against future edits). */
+#castCollapsible .cardScalable,
+#guestCastContent .cardScalable {
+  border-radius: 50%;
+}
+
+.itemsContainer.vertical-wrap {
+  column-gap: var(--netfin-card-gap);
+}
+
+.homeSectionsContainer .sectionTitle {
+  font-size: var(--netfin-row-title-size) !important;
+  font-weight: var(--netfin-row-title-weight) !important;
+}
+/* Custom rails wrap the H2 in `.sectionTitleTextButton`; the earlier PART C
+   rule `.sectionTitleTextButton > * { padding: 0.3em 0px !important;
+   margin: 0px !important }` zeroes the bottom spacing there, and
+   KefinTweaks homeScreen.css adds `.homePage [data-section-id] h2.sectionTitle
+   { padding-bottom: 0 !important; margin-bottom: 0 !important }` at
+   specificity (0,3,1) — so the bottom-gap longhands need this (0,4,1)
+   selector. (Top 10 titles get the same 10px/8px; their card geometry is
+   untouched.) */
+.homePage .homeSectionsContainer [data-section-id] h2.sectionTitle {
+  font-size: var(--netfin-row-title-size) !important;
+  font-weight: var(--netfin-row-title-weight) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 8px !important;
+}
+
+/* C50. Desktop-only hover lift + scroller headroom (Phase 3B).
+   Verified scroller hierarchy (1920x1080, r58):
+   - Home rails + Item Detail rails: `.verticalSection .emby-scroller`,
+     overflow `auto hidden`, padding `0 max(0, 3.3%) 0 calc(3.3% - 5.58px)`,
+     margin `0` (Home) or `0 -3.3%` (detail). overflow-y is already hidden,
+     so vertical padding inside the scrollport cannot spawn a v-scrollbar;
+     the matching negative margin-block keeps row rhythm pixel-identical.
+     overflow-y is NEVER set to visible here (that would force overflow-x
+     back to auto and spawn vertical scrollbars).
+   - Custom scrollers (all Home rails incl. the logo row):
+     `.emby-scroller-container.custom-scroller-container`, overflow
+     hidden, padding `0 63.0156px`, explicit content height. Headroom
+     below applies to these too (padding inside the scrollport, no
+     vertical scrollbar possible under overflow: hidden).
+   - Library grid: `.itemsContainer.vertical-wrap` (page scroll, overflow
+     visible) — no headroom needed; z-index raise only.
+   PART A already lifts `.card-hoverable:hover .cardScalable` to scale(1.02)
+   with a 125ms transition and zooms `.cardImageContainer` to 1.025; the
+   rules below (higher specificity, inside hover+fine + layout-desktop)
+   supersede both on desktop. The image zoom is kept — it clips inside the
+   shell's overflow: hidden.
+   Top 10 decision: EXCLUDED (both data-section-ids above). The rank
+   numeral is `.card::before` anchored to the unscaled `.card` while
+   `.cardScalable` is inside `.cardBox` (z-index 1); scaling the poster
+   would detach it from its numeral, and Phase 2C just consolidated that
+   geometry. Top 10 keeps PART A's 1.02 inner zoom and the existing
+   cards[0] padding math, and gets no headroom — its scroller padding
+   math stays byte-identical. */
+@media (hover: hover) and (pointer: fine) {
+  :root.layout-desktop .card-hoverable .cardScalable {
+    transition: transform 180ms cubic-bezier(0.25, 0.8, 0.25, 1),
+                box-shadow 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  :root.layout-desktop .verticalSection:not([data-section-id="custom-1792455350614"]):not([data-section-id="custom-1792463008640"]) .card-hoverable:hover .cardScalable,
+  :root.layout-desktop .verticalSection:not([data-section-id="custom-1792455350614"]):not([data-section-id="custom-1792463008640"]) .card-hoverable:focus-visible .cardScalable,
+  :root.layout-desktop .itemsContainer.vertical-wrap .card-hoverable:hover .cardScalable,
+  :root.layout-desktop .itemsContainer.vertical-wrap .card-hoverable:focus-visible .cardScalable {
+    transform: scale(1.04);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4);
+    z-index: 3;
+  }
+
+  :root.layout-desktop .verticalSection:not([data-section-id="custom-1792455350614"]):not([data-section-id="custom-1792463008640"]) .card-hoverable:active .cardScalable,
+  :root.layout-desktop .itemsContainer.vertical-wrap .card-hoverable:active .cardScalable {
+    transform: scale(1.01);
+    transition-duration: 75ms;
+  }
+
+  /* Vertical headroom for scaled cards + shadows, layout-neutral. */
+  :root.layout-desktop .verticalSection:not([data-section-id="custom-1792455350614"]):not([data-section-id="custom-1792463008640"]) .emby-scroller {
+    padding-block: 18px;
+    margin-block: -18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No scale, no zoom; shadow feedback is kept (instant). */
+  :root.layout-desktop .card-hoverable:hover .cardScalable,
+  :root.layout-desktop .card-hoverable:focus-visible .cardScalable,
+  :root.layout-desktop .card-hoverable:active .cardScalable {
+    transform: none;
+  }
+  :root.layout-desktop .card-hoverable:hover .cardImageContainer {
+    transform: none;
+  }
+  :root.layout-desktop .card-hoverable .cardScalable {
+    transition: box-shadow 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
   }
 }
