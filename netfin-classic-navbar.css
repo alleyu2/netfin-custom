@@ -36,9 +36,10 @@
     display: block;
 }
 
+/* NetFin: red text on hover, matching the other nav pills */
 .layout-desktop .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):has(.MuiButton-startIcon > img):hover {
     background-color: var(--hoverTabBackgroundColor);
-    color: var(--zeroContrastColor);
+    color: #ff4444;
 }
 
 body:has(:is(.selfBackdropPage, #loginPage):not(.hide)) .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):has(.MuiButton-startIcon > img) {
@@ -49,10 +50,8 @@ body:has(:is(.selfBackdropPage, #loginPage):not(.hide)) .MuiAppBar-root .MuiButt
     filter: none;
 }
 
-/* NetFin: red text on hover, matching the other nav pills */
-.layout-desktop .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):has(.MuiButton-startIcon > img):hover {
-    color: #ff4444;
-}
+/* (divider fix follows — the duplicate NetFin hover rule was merged into the
+   single :hover block above.) */
 
 /* NetFin fix: remove the divider line after the brand pill.
    The base sheet draws it with a selector that also has :has(+ .MuiButton-text),

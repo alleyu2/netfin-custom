@@ -31,6 +31,7 @@
   var AIR_DAYS_SEASON = 60;      /* season premiered this recently = "new" */
   var AIR_DAYS_EPISODE = 14;     /* episode aired this recently = "new" */
   var REFRESH_MINUTES = 15;
+  var RETRY_COOLDOWN_SECONDS = 60; /* after a failed load(), retry this soon, not after REFRESH_MINUTES */
   var LABEL_ADDED = 'Recently added';
   var LABEL_SEASON = 'New Season';
   var LABEL_EPISODE = 'New Episode';
@@ -118,7 +119,9 @@
       loadedAt = Date.now();
     }).catch(function (err) {
       console.warn('[NetFin New Badges]', err);
-      loadedAt = Date.now(); /* don't hammer the server on errors */
+      /* Transient failure: keep the cache, but only lock out retries for a
+         short cooldown — do not burn the full REFRESH_MINUTES window. */
+      loadedAt = Date.now() - (REFRESH_MINUTES * 60 - RETRY_COOLDOWN_SECONDS) * 1000;
     }).then(function () { loading = null; });
     return loading;
   }
@@ -170,10 +173,17 @@
     return node.nodeType === 1 && node.classList && node.classList.contains('netfin-newBadge');
   }
 
-  function start() {
+  function start(attempt) {
+    attempt = attempt || 0;
     var c = client();
     if (!c || !c.getCurrentUserId || !c.getCurrentUserId()) {
-      setTimeout(start, 1000);
+      /* Bounded exponential backoff: ~31s total (1+2+4+8+8+8s), then stop
+         cleanly instead of retrying every second forever. */
+      if (attempt >= 6) {
+        console.warn('[NetFin New Badges] ApiClient did not mount after ~30s; giving up.');
+        return;
+      }
+      setTimeout(function () { start(attempt + 1); }, Math.min(1000 * Math.pow(2, attempt), 8000));
       return;
     }
     new MutationObserver(function (mutations) {

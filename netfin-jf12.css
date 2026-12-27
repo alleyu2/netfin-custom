@@ -5924,10 +5924,10 @@ body #jf-hover-tooltip {
   --ef12-navPillBackground: rgba(0,0,0,.6);
 }
 .layout-desktop .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped, .MuiButton-textPrimary, :has(.MuiButton-startIcon > img)):hover {
-  color: #ff4444;
+  color: var(--netfin-accent-red);
 }
 .layout-desktop .MuiAppBar-root .MuiButtonGroup-text .MuiButton-root:not(.Mui-disabled):hover {
-  color: #ff4444;
+  color: var(--netfin-accent-red);
 }
 
 /* C3. Drawer: NetFin's own .navMenuOption / sidebar-heading rules use !important
@@ -5950,7 +5950,7 @@ body #jf-hover-tooltip {
    Kept in its own block: one :has() inside a selector list would void the whole rule there. */
 @supports not selector(:has(*)) {
   .layout-desktop .MuiAppBar-root .MuiButton-text:not(.MuiButtonGroup-grouped):not(.MuiButton-textPrimary):not(.MuiButton-sizeLarge):hover {
-    color: #ff4444;
+    color: var(--netfin-accent-red);
   }
 }
 
@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-11-07 r55"; }
+:root { --netfin-build: "2026-12-26 r56"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -6153,7 +6153,7 @@ html body {
   letter-spacing: -.1em;
 }
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:hover::before {
-  -webkit-text-stroke-color: #ff4444;
+  -webkit-text-stroke-color: var(--netfin-accent-red);
   text-shadow: 0 0 18px rgba(255,0,0,.35);
 }
 /* C15c. Titles in these two rows wrap to two lines instead of being cut
@@ -6540,7 +6540,7 @@ html body {
   -webkit-text-stroke-width: 1.5px;
 }
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10):hover::after {
-  -webkit-text-stroke-color: #ff4444;
+  -webkit-text-stroke-color: var(--netfin-accent-red);
   text-shadow: 0 0 18px rgba(255,0,0,.35);
 }
 
@@ -7164,3 +7164,14 @@ html:root body .sso-instructions :is(p, li) { font-size: 15px !important; }
 html:root body .sso-instructions li { margin-bottom: 12px !important; line-height: 1.5 !important; }
 html:root body .sso-instructions li::before { top: 1px !important; }
 html:root.layout-mobile body .sso-instructions :is(p, li) { font-size: 16px !important; }
+
+/* C45. PART C accent token (r56). The PART C hover / Top 10 rank accents
+   previously hard-coded #ff4444 at C2, C4, C15 and C27/C28 (the five
+   PART C occurrences). They now read var(--netfin-accent-red), defined
+   once here on :root — custom properties resolve at use time, so the
+   earlier PART C rules pick it up. Change this one value to re-theme
+   every PART C accent. PART A / PART B keep their own literals.
+   F-10 note: the login card's duplicate backdrop-filter
+   (blur(12px) then var(--blurDefault), lines ~2983/2986) lives in PART A
+   and was deliberately left untouched. */
+:root { --netfin-accent-red: #ff4444; }
