@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C46**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C49**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-26 r57"`, so next is `r58`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r58"`, so next is `r59`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-26 r57`, ~6,780 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-27 r58`, ~6,885 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -126,7 +126,9 @@ Hover red used in rules: `#ff4444` / `#ff3333`. Fonts: Rajdhani (body), Orbitron
 | C42 | Login welcome lockup (r48–r52). Old PART A `::before` on `.manualLoginForm`/`.visualLoginForm` could never show (forms hidden on this SSO server, `--loginPageText` commented out); now `content: none`. Current version (C42d, r52) on the card `#loginPage .padded-left.padded-right.padded-bottom-page`: `::before` = big "JELLYFLIX" (`--loginPageText`, Orbitron 900 34px, red glow, no underline) **in normal flow**; `::after` = small grey "WELCOME TO" (`--loginWelcomeText`, 11px, .45em tracking) absolutely at `top: 22px` inside an enlarged `padding-top: 52px`. Mobile 28px / 10px. Knobs: gap to "PLEASE SIGN IN" = `::before` margin-bottom (22px / 18px mobile); eyebrow gap = padding-top. Card gets `position: relative`. r52 not owner-tested yet |
 | C43 | Login polish (r53): JELLYFLIX gets the red hairline, "PLEASE SIGN IN" (`#loginPage :is(h1,h2,.sectionTitle)` outside `.sso-instructions`) becomes a small grey subtitle; Authentik (`#__twofactor_oidc_buttons a:first-of-type`) = solid red primary, `.btnQuick` = outline secondary, both 48px; `.sso-instructions` restyled (dark-red divider, red numbered circles via counter); app-bar logo hidden on login. All `html:root body` + `!important` to beat the Custom CSS. Pairs with new disclaimer HTML (no emojis, 4 steps) in Dashboard → Branding. Not owner-tested |
 | C44 | Login button order + step size (r54). Inspect: `.readOnlyContent` (flex column) children are siblings `.btnManual`(hidden), `.btnQuick`, `#__twofactor_oidc_buttons` (inline `margin-top:14px`), `.btnForgotPassword`, `.btnSelectServer`, `.loginDisclaimerContainer`. `order`: OIDC div 1, `.btnQuick` 2, rest 3; OIDC `margin-top: 0 !important`. Visual order only, TV/keyboard focus still hits Quick Connect first. Steps 15px (mobile 16px), 12px apart. r54 reorder failed: `.readOnlyContent` is `display: block` (only `flex-direction` set at ~2201), so `order` was ignored; r55 adds `display: flex; flex-direction: column; align-items: stretch` (and keeps `.hide` children hidden). r55 not owner-tested |
-
+| C46 | Media Bar palette (r58, closes issue #2). Live-verified MBE DOM: gold star = `.star-rating-container .star` Material ligature (rgb(242,176,30) → white); separators `i.separator-icon` already grey, pinned #a3a3a3; counter `#slide-counter` / `.slide-counter-text` (pill → 4px, rgba(0,0,0,.55)); progress `.media-bar-progress-bar` track white 35%, fill `var(--netfin-accent-red)`; `.dot` non-active translucent white (`.dot.active` red from C7); `.age-rating` Netflix outlined maturity (white text, rgba(255,255,255,.4) border). |
+| C47 | Media Bar top gap (r58, closes issue #3). Root cause: PART A2 `@media (min-width:75em)` `#slides-container { top: calc(var(--appBarHeight) + 1.25em) }` (93px measured) and PART B §12 positions `.homeSectionsContainer` from the same terms. Desktop only: hero `top: 0` (under the fixed transparent `.MuiAppBar-root`, z-index 1100 — nav stays clickable) and the rows rule subtracts exactly the hero-top terms, preserving the 22px hero→rows gap. `--slideshow-content-top` deliberately NOT defined (stays empty, as Phase 2A found). Mobile untouched (safe-area handled by PART B halved --appBarHeight). |
+| C48 | Netflix hero Play & Info buttons (r58). Play (`.button-container .play-button`): white fill, black text/glyph, 1px white border, 4px radius, 700, 12px 28px padding (`!important` to beat C8), hover dims to rgba(255,255,255,.75). Info (`.detail-button`) and Trailer (`.trailer-button`): translucent rgba(109,109,110,.7), white glyphs, 4px radius, hover darkens to rgba(85,85,86,.9). Favourite/watchlist circle left as-is. Scoped to `#slides-container .button-container` — item-page buttons untouched. |
 ### `netfin-classic-navbar.css`
 
 Upstream classic-navbar v26.10.13 verbatim, plus:
@@ -217,10 +219,8 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
 
 1. **License:** repo is GPL-3.0, but elegantfin-jf12 is GPL-2.0. Compatible only if it's "GPL-2.0 or later".
    Owner should check mihaif7's LICENSE; if GPL-2.0-only, switch the repo to GPL-2.0. (Not legal advice.)
-2. **Media Bar colours not yet themed:** gold star, green separator dots, the "6 / 100" counter progress line.
-   Need class names from Inspect before styling.
-3. **Media Bar top gap:** add-on positions the banner using NetFin's `--appBarHeight` (5em); adjust if the gap
-   under the app bar looks off.
+2. ~~**Media Bar colours not yet themed:**~~ **Resolved r58 (C46)** — star white, separators pinned grey, counter 4px pill, progress fill red accent. (Dots were already grey, not green, in the live build.)
+3. ~~**Media Bar top gap:**~~ **Resolved r58 (C47)** — hero `top: 0` on desktop, rows shifted by the same terms; `--slideshow-content-top` left undefined. Mobile unchanged.
 4. **Login page (r52) needs owner confirmation** on desktop and Pixel 9: "WELCOME TO" / "JELLYFLIX" spacing (C42d)
    is estimated. Not confirmed: whether the owner's Custom CSS login rules still set a card background.
 5. **Login card `backdrop-filter` set twice** in PART A (`blur(12px)` then `var(--blurDefault)`); the second wins,
