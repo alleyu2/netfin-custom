@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-26 r56"; }
+:root { --netfin-build: "2026-12-26 r57"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -6070,35 +6070,59 @@ html body {
   font-size: inherit;
 }
 
-/* C15. Netflix-style "Top 10" rank numbers on the two KefinTweaks home rows
-   (Top 10 Movies Today / Top 10 Shows Today). Each card is widened by
-   --netfin-rankW and padded on the left by the same amount, so the image
-   keeps its normal size and a large outlined number (1-10, a CSS counter,
-   so it always follows the row's order) sits in the gap with its right side
-   tucked behind the image. Number turns NetFin red on hover.
-   Sizing (r11, measured): the card is `container-type: inline-size`, and
-   cqw units resolve against the card's CONTENT box, i.e. the image width,
-   not the whole card (r8-r10 assumed the whole card, so the numbers came
-   out ~40% too small). So 100cqw = image width; image height = 150cqw on
-   posters, 56.25cqw on 16:9 thumbs. The number box runs from the card's
-   left edge (left: 0) to a set distance inside the image (right: ...), so
-   it always meets the image whatever the gap is. Never size this ::before
-   with em: em there means the number's own huge font (the r7 bug).
-   line-height .79 puts Arial Black's baseline on the box's bottom edge, so
-   digits sit on the image's bottom edge.
-   Targets the rows by KefinTweaks' data-section-id: if a section is
-   recreated it gets a new ID and every selector here must be updated.
-   No :has(). TV layout excluded. Width needs !important to beat NetFin's
-   `.card { width: ... !important }`; wins on specificity. */
+/* =====================================================================
+   TOP 10 — CONSOLIDATED (r57). Rules C15–C39 merged into this one block.
+
+   Section IDs (the two KefinTweaks home rows: "Top 10 Movies Today" /
+   "Top 10 Shows Today"). If a row is ever recreated it gets a new ID —
+   update BOTH IDs here and in Top_10_Carousel_Fix.js:
+     custom-1792455350614
+     custom-1792463008640
+
+   Next sequential C-rule after this block: C46. (C19–C22 — New Badges /
+   Media Bar — are not Top 10 rules and stay in place after this block.)
+
+   KNOBS (all set on the card, so ::before / ::after inherit them):
+     --netfin-rankW              number gutter width (per layout)
+     --netfin-rankStroke         rank outline colour (#b3b3b3)
+     --netfin-rankFade           ranks 1–9 fade distance (65cqw)
+     --netfin-rankFadeEnd        outline opacity at the poster edge (0)
+     --netfin-top10PosterScale   desktop poster scale (.60)
+     --netfin-rank10W            desktop rank-10 gutter factor (.98)
+     --netfin-top10PosterScaleMobile (.75)
+     --netfin-rank10WMobile      mobile rank-10 gutter factor (.80)
+     --netfin-rank10ShiftMobile  mobile "0" offset (.30em)
+     --netfin-top10ShiftMobile   first-card pull-left (-.24 x cardWidth)
+     --netfin-rank10Shadow       rank-10 shadow strip width (35cqw)
+     --netfin-rank10ShadowMax    shadow darkness at the poster edge (.65)
+
+   WHAT WAS REMOVED (effective rendered styles unchanged):
+     C25, C26 — abandoned rank-10 spacing / merge attempts. Final values
+       live in the desktop/mobile rank-10 rules below.
+     C32–C36 — rank-10 mask fades (% then em). C37 replaced them with the
+       shadow overlay and its mask:none cancels C36, so the whole pair is
+       gone. Ranks 1–9 keep the C35 fade (65cqw → 0).
+     C34, C35 — intermediate fade knob values, folded into the knobs above.
+     C38 — shadow 40cqw / 1.0, superseded by C39 (35cqw / .65, no fully
+       black zone, so the 0's inner circle stays visible).
+     C15–C24, C27–C33, C37, C39 — active rules, consolidated below with
+       their final effective declarations only.
+
+   Sizing notes (from C15): the card is container-type: inline-size and
+   cqw resolves against the card's CONTENT box (the image width), not the
+   whole card. 100cqw = image width; poster height = 150cqw, 16:9
+   height = 56.25cqw. Never size ::before with em.
+   paint-order: stroke fill hides outline segments inside digits on
+   fallback fonts (Android has no Arial Black). TV layout excluded.
+   ===================================================================== */
+
+/* --- shared: counter, card frame, numerals (all layouts except TV) --- */
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer {
   counter-reset: netfin-rank;
 }
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card {
-  /* r14: was .42. Right-aligned digits left ~50px (~18cqw) of empty space at
-     the card's left edge, so the numbers started well right of the other
-     rows' first card. .26 removes that space; numbers keep their size and
-     their overlap with the image. Raise for more space, lower for less. */
   --netfin-rankW: calc(var(--cardWidth) * .26);
+  --netfin-rankStroke: #b3b3b3;
   counter-increment: netfin-rank;
   container-type: inline-size;
   position: relative;
@@ -6108,6 +6132,10 @@ html body {
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card > .cardBox {
   position: relative;
   z-index: 1;
+}
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
+  --netfin-rankFade: 65cqw;
+  --netfin-rankFadeEnd: 0;
 }
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card::before {
   content: counter(netfin-rank);
@@ -6123,23 +6151,34 @@ html body {
   overflow: visible;
   font-family: "Arial Black", "Arial Bold", Gadget, "Helvetica Neue", Arial, sans-serif;
   font-weight: 900;
-  font-size: 70cqw;                /* r12: digit ~54cqw tall = image height (measured ~.776em) */
+  font-size: 70cqw;                /* digit ~54cqw tall = image height */
   line-height: .79;
-  transform: translateY(1.5cqw);   /* r12: r11 digits sat ~1cqw high; baseline now on the image's bottom edge */
+  transform: translateY(1.5cqw);   /* baseline on the image's bottom edge */
   letter-spacing: -.04em;
   color: #0a0a0a;
-  -webkit-text-stroke: 3px #595959;
+  -webkit-text-stroke: 4px var(--netfin-rankStroke);
+  paint-order: stroke fill;
   pointer-events: none;
   transition: -webkit-text-stroke-color .2s ease, text-shadow .2s ease;
 }
+/* Digits as plain text per position (WebKit ignores the counter inside
+   the card's style containment, so every rank showed "0" — C18). */
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(1)::before { content: "1"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(2)::before { content: "2"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(3)::before { content: "3"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(4)::before { content: "4"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(5)::before { content: "5"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(6)::before { content: "6"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(7)::before { content: "7"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(8)::before { content: "8"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(9)::before { content: "9"; }
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(10)::before { content: "10"; }
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(10)::before {
   font-size: 45cqw;
   letter-spacing: -.1em;
 }
-/* C15b. Poster (2:3) cards: wider gap (0.85 x cardWidth, ~90cqw) and a
-   number ~80% of the poster's height, its right side ~22cqw under the
-   poster, as Netflix does. Matched by Jellyfin's portrait card classes, so
-   it follows whatever card shape KefinTweaks renders. */
+
+/* --- poster (2:3) cards --- */
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
   --netfin-rankW: calc(var(--cardWidth) * .85);
 }
@@ -6156,8 +6195,7 @@ html body {
   -webkit-text-stroke-color: var(--netfin-accent-red);
   text-shadow: 0 0 18px rgba(255,0,0,.35);
 }
-/* C15c. Titles in these two rows wrap to two lines instead of being cut
-   off with an ellipsis (the posters are narrow). */
+/* Titles wrap to two lines instead of being cut off with an ellipsis. */
 :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card .cardText {
   white-space: normal;
   overflow: hidden;
@@ -6167,98 +6205,168 @@ html body {
   -webkit-box-orient: vertical;
 }
 
-
-/* C16. Consolidated, browser-confirmed desktop Top 10 adjustments.
-   Retain C15 for shared rank styling and existing mobile behavior.
-   These desktop selectors override C15 without changing other rows or TV.
-   If either custom section is recreated, update its ID in C15 and C16.
-   Carousel return-to-start behavior remains in the separate JS Injector
-   script "Top 10 Carousel Fix"; do not place JavaScript in this file. */
-
-/* C16a. Poster size: 60% of the existing responsive base card width.
-   Recompute the formula to avoid a self-referencing --cardWidth cycle. */
+/* --- desktop --- */
 :root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
   --netfin-top10PosterScale: .60;
   --cardWidth: calc((var(--effectiveWidth) / var(--cardCount) - var(--itemColumnGap)) * var(--netfin-top10PosterScale));
 }
-
-/* C16b. Rank 10: reserve a wider gutter without changing poster width.
-   Left anchoring prevents the digits extending backwards toward rank 9.
-   Keep the tested height, horizontal compression and slight poster overlap. */
 :root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rankW: calc(var(--cardWidth) * 1.40);
+  --netfin-rank10W: .98;
+  --netfin-rankW: calc(var(--cardWidth) * var(--netfin-rank10W));
 }
 :root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
+  content: "1";
   left: .375rem;
   right: auto;
   width: max-content;
   justify-content: flex-start;
   white-space: nowrap;
   font-size: 168cqw;
-  letter-spacing: -.12em;
+  letter-spacing: 0;
   transform: translateY(1.5cqw) scaleX(.95);
   transform-origin: left bottom;
+  -webkit-text-stroke-width: 4px;
 }
-
-/* C16c. Align rank-and-poster groups with surrounding rows.
-   Shift the frame, not the slider transform controlled by the carousel.
-   Headings stay in their existing positions. */
+:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
+  content: "0";
+  position: absolute;
+  z-index: 0;
+  top: .375rem;
+  left: calc(.375rem + .35em);
+  right: auto;
+  width: max-content;
+  height: 150cqw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  white-space: nowrap;
+  overflow: visible;
+  font-family: "Arial Black", "Arial Bold", Gadget, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 168cqw;
+  line-height: .79;
+  letter-spacing: 0;
+  color: #0a0a0a;
+  -webkit-text-stroke: 4px var(--netfin-rankStroke);
+  paint-order: stroke fill;
+  transform: translateY(1.5cqw) scaleX(.95);
+  transform-origin: left bottom;
+  pointer-events: none;
+  transition: -webkit-text-stroke-color .2s ease, text-shadow .2s ease;
+}
+/* Align rank-and-poster groups with surrounding rows (shift the frame,
+   not the slider transform controlled by the carousel). */
 :root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .emby-scroller {
   position: relative;
   left: -35px;
 }
 
-/* C17. Mobile Top 10 rows (poster cards). C16 fixed the poster rows on
-   desktop only (:root.layout-desktop), so phones still got C15b's raw
-   sizing: a full-size poster PLUS a 0.85 x cardWidth number gutter, so
-   every ranked item was ~1.85 cards wide (only ~1.8 items on screen, big
-   gaps). Smaller poster and narrower gutter on mobile only; number shrunk
-   to fit. Desktop (C16) and TV untouched. Same specificity as C15/C15b and
-   later in the file, so it wins. No :has(). Section IDs as in C15. */
-/* C17a. Poster scale and gutter. Mobile's base card formula has no gap
-   term, so it is recomputed without one (never reference --cardWidth in
-   its own definition). Tune: scale = poster size, .70 = number space. */
+/* --- mobile --- */
 :root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
   --netfin-top10PosterScaleMobile: .75;
   --cardWidth: calc(var(--effectiveWidth) / var(--cardCount) * var(--netfin-top10PosterScaleMobile));
   --netfin-rankW: calc(var(--cardWidth) * .70);
 }
-/* C17b. Number size for the narrower gutter. */
 :root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before {
-  font-size: 150cqw;
-  -webkit-text-stroke-width: 2px;
+  font-size: 168cqw;
+  -webkit-text-stroke-width: 3px;
 }
-/* C17c. Rank 10: wider gutter, digits anchored left, slightly condensed,
-   so "10" doesn't run over poster 9 (same approach as desktop C16b). */
 :root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rankW: calc(var(--cardWidth) * 1.25);
+  --netfin-rank10ShiftMobile: .30em;
+  --netfin-rank10WMobile: .80;
+  --netfin-rankW: calc(var(--cardWidth) * var(--netfin-rank10WMobile));
 }
 :root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
+  content: "1";
   left: .375rem;
   right: auto;
   width: max-content;
   justify-content: flex-start;
   white-space: nowrap;
-  font-size: 150cqw;
-  letter-spacing: -.12em;
+  font-size: 168cqw;
+  letter-spacing: 0;
   transform: translateY(1.5cqw) scaleX(.95);
   transform-origin: left bottom;
+  -webkit-text-stroke-width: 3px;
+}
+:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
+  content: "0";
+  position: absolute;
+  z-index: 0;
+  top: .375rem;
+  left: calc(.375rem + var(--netfin-rank10ShiftMobile));
+  right: auto;
+  width: max-content;
+  height: 150cqw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  white-space: nowrap;
+  overflow: visible;
+  font-family: "Arial Black", "Arial Bold", Gadget, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 168cqw;
+  line-height: .79;
+  letter-spacing: 0;
+  color: #0a0a0a;
+  -webkit-text-stroke: 3px var(--netfin-rankStroke);
+  paint-order: stroke fill;
+  transform: translateY(1.5cqw) scaleX(.95);
+  transform-origin: left bottom;
+  pointer-events: none;
+  transition: -webkit-text-stroke-color .2s ease, text-shadow .2s ease;
+}
+/* Line the first card up with the rows above and below. */
+:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:first-child {
+  --netfin-top10ShiftMobile: -.24;
+  margin-left: calc(var(--cardWidth) * var(--netfin-top10ShiftMobile));
 }
 
-/* C18. iOS/Safari fix: Top 10 rank numbers all showed "0".
-   C15's counter is scoped away by the card's style containment
-   (container-type: inline-size) in WebKit. Write the digit as plain text
-   per position instead. Specificity (0,6,1) beats C15's (0,5,1). */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(1)::before { content: "1"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(2)::before { content: "2"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(3)::before { content: "3"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(4)::before { content: "4"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(5)::before { content: "5"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(6)::before { content: "6"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(7)::before { content: "7"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(8)::before { content: "8"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(9)::before { content: "9"; }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:nth-child(10)::before { content: "10"; }
+/* --- ranks 1–9 fade into the poster (mask; the poster is untouched) --- */
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):not(:nth-child(10))::before {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22cqw - var(--netfin-rankFade)), rgba(0,0,0,var(--netfin-rankFadeEnd)) calc(100% - 22cqw));
+  mask-image: linear-gradient(to right, #000 calc(100% - 22cqw - var(--netfin-rankFade)), rgba(0,0,0,var(--netfin-rankFadeEnd)) calc(100% - 22cqw));
+}
+/* Masks clip to the element box, but the digits spill below it
+   (line-height .79 + translateY + outline). Grow the box downward with
+   padding only; content-box keeps the inner height at 150cqw. */
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before,
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
+  box-sizing: content-box;
+  padding-bottom: 20cqw;
+}
+
+/* --- rank 10 shadow: "0" stays solid in front of the "1" and darkens
+       towards the poster, as if the poster casts a shadow --- */
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
+  --netfin-rank10Shadow: 35cqw;
+  --netfin-rank10ShadowMax: .65;
+}
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) > .cardBox::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: var(--netfin-rank10Shadow);
+  height: 156cqw;                  /* poster (150cqw) + the digits' overflow below it */
+  background: linear-gradient(to right,
+    transparent 0%,
+    rgba(0,0,0,calc(var(--netfin-rank10ShadowMax) * .4)) 50%,
+    rgba(0,0,0,var(--netfin-rank10ShadowMax)) 100%);
+  pointer-events: none;
+}
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10):hover::after {
+  -webkit-text-stroke-color: var(--netfin-accent-red);
+  text-shadow: 0 0 18px rgba(255,0,0,.35);
+}
+/* Touch screens: no sticky red "hover" number. */
+@media (hover: none) {
+  :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:hover::before,
+  :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10):hover::after {
+    -webkit-text-stroke-color: var(--netfin-rankStroke, #b3b3b3);
+    text-shadow: none;
+  }
+}
 /* C19. Netflix-style "Recently added" / "New Season" badges.
    CSS cannot know when an item was added, so the JS Injector script
    "NetFin New Badges" (netfin-new-badges.js) asks the Jellyfin API for
@@ -6377,511 +6485,6 @@ html body {
 }
 :root.layout-desktop #slides-container {
   height: var(--netfin-mediaBarHeight);
-}
-/* C23. Mobile Top 10 rows: line the row up with the rows above and below.
-   Desktop got this in C16c, but that rule is :root.layout-desktop only, so on
-   phones the rank-1 number started ~30px right of the other rows' first card.
-   Cause: the number box runs from the card's left edge (C15 left: 0) and the
-   digits are right-aligned in it (C15 justify-content: flex-end), so the empty
-   space left of the "1" (the box is wider than the digit, plus Arial Black's
-   side bearing) pushes the visible start to the right.
-   Fix: pull the FIRST card left by a fraction of its own --cardWidth, which
-   moves the whole row with it. A fraction (not px like C16c) keeps it right on
-   any phone width, because the number and gutter are also sized from
-   --cardWidth. Only the blank space left of the "1" goes under the screen
-   edge; the digit itself stays visible.
-   Tune --netfin-top10ShiftMobile: more negative = further left. -.34 was
-   measured from the owner's screenshot (r22), not getBoundingClientRect.
-   Specificity (0,6,0)+ beats nothing else setting margin on these cards.
-   Mobile only; desktop (C16c) and TV untouched. No :has(). */
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:first-child {
-  --netfin-top10ShiftMobile: -.34;
-  margin-left: calc(var(--cardWidth) * var(--netfin-top10ShiftMobile));
-}
-
-/* C24. Top 10 rank numbers: thinner, lighter outline, as Netflix / AFinity.
-   Compared from the owner's phone screenshots (r23): Netflix's and AFinity's
-   digits use a thin light-grey/white stroke, and the "1" and "0" of "10"
-   touch. C15's 3px #595959 stroke read dark and heavy on black. Colour and
-   width only: size, gap, overlap and position (C15-C17, C23) are unchanged.
-   Specificity: base rule (0,5,1) is later than C15's (0,5,1), so it wins,
-   but stays below C15's :hover rule (0,6,1), so the red hover outline still
-   works. Mobile width uses C17b's own selector (0,6,1), later, so it wins;
-   it sets width only, so hover colour is untouched. No :has(). TV excluded.
-   Tune: --netfin-rankStroke (colour), the two widths, (r24: "10" spacing moved to C25). */
-/* r33: knob moved from ::before to the card. On ::before it was not
-   inherited by C27's ::after (the "0" of 10), which only matched through
-   its #b3b3b3 fallback. Pseudo-elements inherit from the card. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card {
-  --netfin-rankStroke: #b3b3b3;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card::before {
-  -webkit-text-stroke-width: 2px;
-  -webkit-text-stroke-color: var(--netfin-rankStroke);
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before {
-  -webkit-text-stroke-width: 1.5px;
-}
-
-/* C25. Rank "10" (replaces r23's C24b). From the owner's r23 desktop
-   screenshot, two faults:
-   1. At -.16em the "1" overlapped the "0", and text-stroke outlines every
-      glyph separately, so the two outlines crossed inside the digits.
-      -.05em leaves a hairline gap: no crossing lines.
-   2. "10" stopped exactly at the poster edge, while 1-9 run ~22cqw under
-      their poster. C16b's 1.40 x cardWidth gutter was wider than the digits.
-      --netfin-rank10W (desktop) pulls the poster left over the "0".
-   Both values are estimated from a screenshot, not measured: raise
-   --netfin-rank10W if the poster covers too much of the "0", lower it to
-   cover more. Mobile gets the spacing fix only (gutter left as C17c).
-   Same selectors as C16b / C17c, later in the file, so these win. No :has(). */
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  /* r25: 1.28 hid about half the "0" (screenshot): the wider -.05em
-     spacing made "10" ~37cqw wider while the gutter shrank 12cqw. 1.55
-     leaves ~22cqw of the "0" under the poster, like 1-9. */
-  --netfin-rank10W: 1.55;
-  --netfin-rankW: calc(var(--cardWidth) * var(--netfin-rank10W));
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
-  letter-spacing: -.05em;
-}
-
-/* C26. Rank "10": "1" and "0" overlap and merge into one outlined shape,
-   as on Netflix (owner request, r26). C25's -.05em gap existed only because
-   text-stroke outlines each glyph separately, so overlapping digits showed
-   crossing lines (r23). paint-order: stroke fill draws the outlines first
-   and the dark fill over them, so the fill hides every outline segment
-   inside the overlap. The fill also covers the inner half of each outline,
-   so the stroke is doubled (C24: 2px desktop / 1.5px mobile) to keep the
-   visible line the same weight as 1-9.
-   If a browser ignores paint-order on HTML text, the crossing lines come
-   back: then switch to the two-layer approach (::before "1" + ::after "0").
-   Tighter spacing moves the "0" ~11cqw left (box is left-anchored, C16b),
-   so the desktop gutter drops from C25's 1.55 to 1.44 to keep ~22cqw of the
-   "0" under the poster. Estimated, not measured. Mobile gutter (C17c 1.25)
-   left alone: not yet checked on a phone.
-   Same selectors as C25, later in the file, so these win. No :has(). */
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10W: 1.44;
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
-  letter-spacing: -.12em;
-  paint-order: stroke fill;
-  -webkit-text-stroke-width: 4px;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
-  -webkit-text-stroke-width: 3px;
-}
-
-/* C27. Rank "10" as two layers, like Netflix (replaces C26's merge).
-   Owner's Netflix screenshot (r27): the "0" sits IN FRONT of the "1" and
-   hides the 1's right side, with the 0's full outline drawn over it. C26's
-   paint-order merge joined both digits into one outline, which reads as
-   two digits just touching, so no overlap was visible.
-   Now: ::before draws "1", ::after draws "0" shifted right by .48em (its
-   own font-size, so it scales with the number; not an em-based var, so the
-   r7 bug can't happen). ::after comes later in the DOM at the same
-   z-index, so it paints over ::before; its opaque #0a0a0a fill hides the
-   1's outline behind it. Stroke, spacing and paint-order go back to normal
-   so "10" matches 1-9. The card box (z-index 1) stays above both.
-   Nothing else in this file or Jellyfin styles .card::after.
-   Gutter: "10" is ~.05em wider than in C26, so desktop --netfin-rank10W
-   1.44 -> 1.52 and mobile 1.25 -> 1.32. Both estimated from screenshots.
-   Tune: .48em (lower = more overlap), and the two gutters.
-   Selectors match C16b/C17c/C25/C26 and come later; hover matches C15's
-   hover with nth-child added, so it wins. No :has(). TV excluded. */
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10W: 1.52;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rankW: calc(var(--cardWidth) * 1.32);
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
-  content: "1";
-  letter-spacing: 0;
-  paint-order: normal;
-  -webkit-text-stroke-width: 2px;
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  content: "0";
-  position: absolute;
-  z-index: 0;
-  top: .375rem;
-  left: calc(.375rem + .48em);
-  right: auto;
-  width: max-content;
-  height: 150cqw;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  white-space: nowrap;
-  overflow: visible;
-  font-family: "Arial Black", "Arial Bold", Gadget, "Helvetica Neue", Arial, sans-serif;
-  font-weight: 900;
-  font-size: 168cqw;
-  line-height: .79;
-  letter-spacing: 0;
-  color: #0a0a0a;
-  -webkit-text-stroke: 2px var(--netfin-rankStroke, #b3b3b3);
-  transform: translateY(1.5cqw) scaleX(.95);
-  transform-origin: left bottom;
-  pointer-events: none;
-  transition: -webkit-text-stroke-color .2s ease, text-shadow .2s ease;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before {
-  -webkit-text-stroke-width: 1.5px;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  font-size: 150cqw;
-  -webkit-text-stroke-width: 1.5px;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10):hover::after {
-  -webkit-text-stroke-color: var(--netfin-accent-red);
-  text-shadow: 0 0 18px rgba(255,0,0,.35);
-}
-
-/* C28. Rank "10": make the C27 overlap visible (r28).
-   Owner's r27 screenshot: the "0" only just touched the "1", and the
-   poster covered only a sliver of the "0". Cause: Arial Black's "1" ink
-   ends ~.5em from its left edge, so C27's .48em offset put the 0's ink
-   right at the 1's edge. .38em pushes the 0 ~.1em over the 1's right side,
-   like Netflix.
-   That makes "10" ~16cqw narrower, and the poster also needs ~15cqw more
-   overlap to match 1-9, so the gutters drop: desktop 1.52 -> 1.26,
-   mobile 1.32 -> 1.18 (x cardWidth). All estimated from the screenshot.
-   Tune: .38em (lower = more overlap), and the two gutters (lower = poster
-   covers more of the "0").
-   r29 (owner screenshot "almost there"): the 0 still only clipped the
-   1's corner and the poster covered less of the "0" than Netflix's does.
-   0 offset .38em -> .31em; gutters desktop 1.26 -> 1.12, mobile
-   1.18 -> 1.10, values tuned in place below.
-   r30 (owner's Netflix vs NetFin screenshots): on Netflix the poster
-   hides about the right half of the "0"; ours stopped at the 0's edge, so
-   the whole "0" showed. Gutters cut by ~.4 x cardWidth (~40cqw, about half
-   the 0's ~80cqw width) to .72 on desktop and mobile. 1-9 unchanged.
-   Same selectors as C27, later in the file, so these win. No :has(). */
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10W: .98;   /* r32 (owner-tested): .92 (r31), .72 (r30) hid the whole 0 */
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rankW: calc(var(--cardWidth) * .98);   /* r32: matches desktop; was .92 (r31) */
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  left: calc(.375rem + .35em);   /* r32 (owner-tested): less 1/0 overlap; was .31em (r29), .38em (r28) */
-}
-
-/* C29. Mobile Top 10 fixes (r33), from the owner's Pixel 9 (Android) screenshots.
-   C29a. Numbers were ~74% of the poster height (C17b: 150cqw) against ~84%
-   on desktop (168cqw), which also left the wide empty gap between each
-   poster and the next number (~43cqw on mobile vs ~39cqw desktop).
-   Digits are right-aligned, so a bigger font grows them LEFT into that
-   gap; the poster overlap does not change. Same 168cqw as desktop.
-   Rank 10 is left-anchored, so it grows RIGHT: the poster then covers more
-   of the "0" (it showed more of the 0 than 1-9 showed of theirs), and the
-   .35em digit offset scales with it. Gutter .98 (C28) unchanged.
-   Same selectors as C17b / C17c / C27 (mobile), later, so these win. */
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before {
-  font-size: 168cqw;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  font-size: 168cqw;
-}
-/* C29b. The bigger "1" starts ~11cqw further left, so C23's first-card
-   pull-left is reduced to keep the "1" lined up with the other rows
-   (-.34 -> -.24 x cardWidth). Same selector as C23, later. */
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:first-child {
-  --netfin-top10ShiftMobile: -.24;
-}
-/* C29c. Touch screens: no red "hover" number. On phones :hover sticks to
-   the last tapped card, so a number stayed red with a glow (the "9" in
-   the screenshots). hover: none = touch-only devices, any layout; desktop
-   mouse hover unchanged. Same selectors as the C15 and C27 hover rules,
-   later in the file, so these win. */
-@media (hover: none) {
-  :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:hover::before,
-  :root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10):hover::after {
-    -webkit-text-stroke-color: var(--netfin-rankStroke, #b3b3b3);
-    text-shadow: none;
-  }
-}
-
-/* C30. Stray lines inside the 3, 4 and 8 on the owner's Pixel 9 (r34;
-   r35 corrected this comment, which first said iPhone).
-   Cause: Android has no Arial Black, so the number falls back to Android's
-   own bold font (Roboto). In that font the 3, 4 and 8 are drawn from overlapping pieces
-   (the 4's bar over its stem, the 8's two loops, the 3's two bowls).
-   -webkit-text-stroke outlines every piece, so the overlaps show as lines
-   inside the digit. Windows has Arial Black, whose digits are one shape,
-   so desktop looked fine.
-   Fix: paint-order: stroke fill (as tried in C26) draws the outline first
-   and the dark fill on top, so the fill hides every line inside the digit.
-   The fill also covers the inner half of the outline, so widths double
-   (2px -> 4px desktop, 1.5px -> 3px mobile) to keep the same visible line.
-   Applied on every layout (not TV), so iPhones and any other device
-   without Arial Black are covered too. On desktop the outline now sits
-   just outside the digit's edge instead of across it (~1px, barely
-   visible). Rank 10 keeps two separate layers (C27), so the 0 still sits
-   in front of the 1.
-   Selectors repeat C24 / C27, later in the file, so these win. No :has(). */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card::before {
-  paint-order: stroke fill;
-  -webkit-text-stroke-width: 4px;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before {
-  -webkit-text-stroke-width: 3px;
-}
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-desktop :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  paint-order: stroke fill;
-  -webkit-text-stroke-width: 4px;
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::before,
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  paint-order: stroke fill;
-  -webkit-text-stroke-width: 3px;
-}
-/* C31. Mobile rank "10": the "0" now overlaps the "1" and the poster covers
-   about half the "0", as on desktop (r36, owner's Pixel 9 vs desktop
-   screenshots).
-   Cause: C27/C28 place the "0" .35em right of the "1". That was tuned for
-   Arial Black, whose "1" is wide. Android has no Arial Black (see C30), so
-   the fallback font's narrower "1" ends right where the "0" begins: the
-   digits only touched (measured: 0 starts at the 1's right edge, 0px
-   overlap; desktop overlaps ~half the 1's stem). The poster also showed
-   more of the "0" than desktop (~62cqw vs ~44cqw).
-   Fix, mobile only:
-   - "0" offset .35em -> .30em (r37, owner-tested on the Pixel; r36
-     estimated .26em, which overlapped too much).
-   - Gutter .98 -> .80 x cardWidth: the "0" moved left, so the poster moves
-     left with it and again covers about half the "0" (~44cqw visible).
-   Both measured from the r35 screenshot, not getBoundingClientRect.
-   The .30em is meant to resolve in the ::after (the digit's own font
-   size, same as C28's .35em); custom properties resolve where used.
-   Tune: --netfin-rank10ShiftMobile (lower = more overlap) and
-   --netfin-rank10WMobile (lower = poster covers more of the "0").
-   iPhone: if it renders Arial Black, this may overlap too much there;
-   then raise the offset back towards .35em.
-   Same selectors as C28 (mobile), later in the file, so these win.
-   Desktop and TV untouched. No :has(). */
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10ShiftMobile: .30em;   /* r37 (owner-tested); r36 estimate was .26em */
-  --netfin-rank10WMobile: .80;
-  --netfin-rankW: calc(var(--cardWidth) * var(--netfin-rank10WMobile));
-}
-:root.layout-mobile :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  left: calc(.375rem + var(--netfin-rank10ShiftMobile));
-}
-
-/* C32. Netflix-style fade where the rank number meets the poster (r38).
-   Owner's Netflix screenshot: each digit's outline dims as it runs into
-   the poster, instead of staying full strength right up to the edge.
-   How: a mask on the number (not an overlay), so it works on any page
-   background and the poster itself is never touched.
-   - Ranks 1-9 (::before): the box ends ~22cqw under the poster (C15b
-     right: 78cqw), so the poster's left edge is at (100% - 22cqw) of the
-     box. Full strength until --netfin-rankFade before that edge, then
-     fades to --netfin-rankFadeEnd at the edge.
-   - Rank 10: the "0" (::after) is in front and runs under the poster, so
-     the fade goes on it. Its box is just the "0", about half hidden by the
-     poster (C28/C31), so the fade is in % of the "0": full until
-     --netfin-rank10FadeStart, faded by --netfin-rank10FadeStop. The "1"
-     (::before) is left alone: its right side is behind the "0" anyway.
-   Knobs (set on the card, so both pseudo-elements inherit them):
-     --netfin-rankFade: 45cqw   wider = longer, softer fade
-     --netfin-rankFadeEnd: .15  0 = fully gone at the poster, 1 = no fade
-     --netfin-rank10FadeStart: 15% / --netfin-rank10FadeStop: 55%
-   cqw resolves against the card (same as C15). Estimated from the
-   screenshot, not measured: tune if it looks off. The red hover outline
-   fades the same way. Desktop and mobile; TV excluded. No :has(). */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
-  --netfin-rankFade: 45cqw;
-  --netfin-rankFadeEnd: .15;
-  --netfin-rank10FadeStart: 15%;
-  --netfin-rank10FadeStop: 55%;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):not(:nth-child(10))::before {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22cqw - var(--netfin-rankFade)), rgba(0,0,0,var(--netfin-rankFadeEnd)) calc(100% - 22cqw));
-  mask-image: linear-gradient(to right, #000 calc(100% - 22cqw - var(--netfin-rankFade)), rgba(0,0,0,var(--netfin-rankFadeEnd)) calc(100% - 22cqw));
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  -webkit-mask-image: linear-gradient(to right, #000 var(--netfin-rank10FadeStart), rgba(0,0,0,var(--netfin-rankFadeEnd)) var(--netfin-rank10FadeStop));
-  mask-image: linear-gradient(to right, #000 var(--netfin-rank10FadeStart), rgba(0,0,0,var(--netfin-rankFadeEnd)) var(--netfin-rank10FadeStop));
-}
-
-/* C33. Fix: C32's mask cut off the bottom of every rank number (r39).
-   A mask hides everything outside the element's box. The digits are meant
-   to spill past the bottom of their box (line-height .79 + translateY
-   1.5cqw + the outline), so that part disappeared once C32 added the mask.
-   Fix: make the box taller downwards with padding only. content-box keeps
-   the inner height at 150cqw, so the digits (aligned to the bottom of
-   that area) don't move; the mask just covers the overflow now.
-   Width unchanged, so C32's fade positions are unchanged. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard)::before,
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  box-sizing: content-box;
-  padding-bottom: 20cqw;
-}
-
-/* C34. Rank "10": the "0" faded out too early (r40, owner's desktop
-   screenshot r39).
-   Cause: C32's 15% -> 55% fade started almost at the 0's left edge. The
-   poster covers about the right half of the "0", so nearly all of the
-   visible part was fading: the "0" looked washed out next to the bright
-   "1", and its fill faded too, letting the 1's outline show through it.
-   Fix: keep the "0" at full strength for its first ~third, then fade so
-   it reaches C32's end level just past the poster edge, matching how
-   1-9 look (clear first, dim at the poster).
-   Tune: --netfin-rank10FadeStart (higher = the 0 stays clear longer)
-   and --netfin-rank10FadeStop (around the poster edge, ~50% of the 0).
-   Estimated from the screenshot. Same selector as C32's card rule, later,
-   so it wins. Desktop and mobile. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10FadeStart: 32%;
-  --netfin-rank10FadeStop: 60%;
-}
-
-/* C35. Stronger fade, closer to Netflix (r41, owner's r40 screenshot vs
-   Netflix).
-   Netflix: each digit's outline is almost gone by the time it meets the
-   poster, and the fade starts further left. Ours (C32/C34) kept 15% of
-   the outline at the poster edge and faded over a short distance, so the
-   right side of every number still read clearly.
-   Fix (same knobs, later in the file so these win):
-   - --netfin-rankFadeEnd .15 -> 0 (outline gone at the poster edge)
-   - --netfin-rankFade 45cqw -> 65cqw (longer, softer fade on 1-9)
-   - rank "10": the "0" fades 25% -> 52% (gone right at the poster edge,
-     ~50% of the "0"); was 32% -> 60%.
-   Tune: raise --netfin-rankFadeEnd (e.g. .1) if it's too strong; lower
-   --netfin-rankFade for a shorter fade. Estimated, not measured.
-   Desktop and mobile; TV excluded. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard) {
-  --netfin-rankFade: 65cqw;
-  --netfin-rankFadeEnd: 0;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10FadeStart: 25%;
-  --netfin-rank10FadeStop: 52%;
-}
-
-/* C36. Rank "10": the "0" had no fade at all (r42, owner's r41 screenshot;
-   1-9 fade correctly).
-   Likely cause: C32/C34/C35 placed the fade in % of the 0's box. In the
-   screenshot the 0's outline is full strength right up to the poster,
-   which is what happens if that box is wider than the "0" itself: the
-   25%-52% fade then lands under the poster, out of sight. Not confirmed
-   in DevTools.
-   Fix: position the fade in em instead of %, measured from the 0's left
-   edge. em here is the 0's own font size, so it doesn't depend on how
-   wide the box is and scales with the number. Of the "0" (~.6-.67em
-   wide), about .45em shows before the poster in the screenshot.
-   Knobs (on the 10th card; em resolves in ::after, as in C31):
-     --netfin-rank10FadeFrom: .12em  higher = the "0" stays clear longer
-     --netfin-rank10FadeTo:   .45em  where it is gone (= the poster edge)
-   Uses C35's --netfin-rankFadeEnd (0). Replaces the mask from C32 on
-   ::after; the old % knobs (C34/C35) are now unused. If it still doesn't
-   fade, right-click the "0" > Inspect and send the Styles panel for
-   ::after. Desktop and mobile; TV excluded. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10FadeFrom: .12em;
-  --netfin-rank10FadeTo: .45em;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  -webkit-mask-image: linear-gradient(to right, #000 var(--netfin-rank10FadeFrom), rgba(0,0,0,var(--netfin-rankFadeEnd)) var(--netfin-rank10FadeTo));
-  mask-image: linear-gradient(to right, #000 var(--netfin-rank10FadeFrom), rgba(0,0,0,var(--netfin-rankFadeEnd)) var(--netfin-rank10FadeTo));
-}
-/* C37. Rank "10": Netflix-style shadow instead of a see-through fade (r43,
-   owner's Netflix vs NetFin screenshots).
-   Cause: C36 fades the "0" with mask-image. A mask fades the whole layer,
-   including the opaque #0a0a0a fill that is meant to hide the "1" behind
-   it (C27), so where the "0" fades the 1's outline shows through and the
-   overlap looks muddy. On Netflix the "0" stays solid in front of the "1"
-   and only gets darker towards the poster, as if the poster casts a shadow.
-   Fix: drop the mask on the "0" and draw that shadow instead: a black
-   gradient strip just left of the poster, on the 10th card's .cardBox
-   (::before; nothing else in this file or Jellyfin styles it). .cardBox is
-   the poster column (left edge = poster edge, C15 padding sits outside it)
-   and is z-index 1 above both digits (C15), so the strip darkens whatever
-   part of the "0" is next to the poster without making it transparent.
-   cqw = poster width, as everywhere in C15. The page background is
-   near-black, so the strip only shows where it covers the digit.
-   Knobs (on the 10th card):
-     --netfin-rank10Shadow: 30cqw     wider = shadow reaches further left
-     --netfin-rank10ShadowMax: .85    darkness at the poster edge (0-1)
-   Estimated from the Netflix screenshot, not measured. Ranks 1-9 keep the
-   owner-approved C35 fade. Desktop and mobile; TV excluded. No :has(). */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10Shadow: 30cqw;
-  --netfin-rank10ShadowMax: .85;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10)::after {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) > .cardBox::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 100%;
-  width: var(--netfin-rank10Shadow);
-  height: 156cqw;                  /* poster (150cqw) + the digits' overflow below it */
-  background: linear-gradient(to right,
-    transparent 0%,
-    rgba(0,0,0,calc(var(--netfin-rank10ShadowMax) * .6)) 55%,
-    rgba(0,0,0,var(--netfin-rank10ShadowMax)) 100%);
-  pointer-events: none;
-}
-/* C38. Rank "10" shadow: stronger and fully black at the poster (r44,
-   owner's r43 desktop screenshot).
-   C37 works (the "0" now stays solid in front of the "1"), but at .85 the
-   shadow left the 0's outline, especially the inner curve, readable right
-   up to the poster edge, while 1-9 fade to nothing there (C35,
-   --netfin-rankFadeEnd: 0). So the "10" looked less shadowed than 1-9.
-   Fix: full black at the poster edge, held for the last ~15% of the
-   strip, and a slightly wider strip so the fade starts near the 0's left
-   side, as on 1-9. Same knobs as C37; the strip rule is repeated with a
-   new gradient. Same selectors as C37, later in the file, so these win.
-   Tune: lower --netfin-rank10Shadow if the shadow starts darkening the
-   "1"; lower --netfin-rank10ShadowMax (e.g. .9) if the edge looks too
-   hard. Estimated from the screenshot. Desktop and mobile; TV excluded. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10Shadow: 40cqw;
-  --netfin-rank10ShadowMax: 1;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) > .cardBox::before {
-  background: linear-gradient(to right,
-    transparent 0%,
-    rgba(0,0,0,calc(var(--netfin-rank10ShadowMax) * .55)) 45%,
-    rgba(0,0,0,var(--netfin-rank10ShadowMax)) 85%,
-    rgba(0,0,0,var(--netfin-rank10ShadowMax)) 100%);
-}
-/* C39. Rank "10" shadow: keep the 0's inner circle visible (r45, owner:
-   "the circle within the 0 is not visible now").
-   C38 went full black for the last 15% of the strip. The 0's inner
-   counter sits right beside the poster, inside that black zone, so it
-   disappeared. On Netflix the whole 0 outline, inner curve included,
-   stays readable up to the poster; it is only dimmed.
-   Fix: no fully black zone. The shadow ramps smoothly to 65% at the poster
-   edge, so the inner curve is dimmed but still visible, and it is still
-   darker than r43 (.85 with a softer ramp). Same selectors as C37/C38,
-   later in the file, so these win.
-   Tune: --netfin-rank10ShadowMax up (e.g. .75) = darker edge, curve
-   fainter; down (e.g. .5) = curve brighter. --netfin-rank10Shadow =
-   width. Estimated from the screenshot. Desktop and mobile; TV excluded. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) {
-  --netfin-rank10Shadow: 35cqw;
-  --netfin-rank10ShadowMax: .65;
-}
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card:is(.overflowPortraitCard, .portraitCard):nth-child(10) > .cardBox::before {
-  background: linear-gradient(to right,
-    transparent 0%,
-    rgba(0,0,0,calc(var(--netfin-rank10ShadowMax) * .4)) 50%,
-    rgba(0,0,0,var(--netfin-rank10ShadowMax)) 100%);
 }
 /* C40. Login card transparency on every layout, incl. phones (r46).
    The owner lowered the login card's background in PART A (#loginPage

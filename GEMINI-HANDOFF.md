@@ -1,7 +1,7 @@
 # NetFin Custom — AI Handoff Brief
 
 > **How to use this file:** Start a new Gemini chat. Attach this file **plus the current versions of**
-> `netfin-jf12.css`, `netfin-classic-navbar.css` (and `netfin-netflix.css` if you use it), then send:
+> `netfin-jf12.css`, `netfin-classic-navbar.css`, then send:
 >
 > *"Read GEMINI-HANDOFF.md first and follow it exactly. Then confirm the current build tag and wait for my request."*
 >
@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C45**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C46**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-11-07 r55"`, so next is `r56`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-26 r57"`, so next is `r58`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -32,8 +32,8 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 7. **Respect specificity.** NetFin uses many `!important` rules. Before claiming an override will work, compare
    it against the rule it must beat (`!important` vs not, then specificity, then order). If needed, match or
    exceed the competing selector rather than piling on `!important`.
-8. **Remember `:has()` caveat.** Jellyfin Media Player 1.12 cannot read `:has()`. A `:has()` inside a selector
-   list makes the *whole* rule invalid there, so keep `:has()` rules in their own blocks.
+8. **`:has()` / `:is()` are safe.** Targets are the modern web client plus Android/iOS clients only —
+   Jellyfin Media Player 1.12 is no longer a target.
 9. **Keep scope tight.** Desktop-only fixes go under `:root.layout-desktop`; don't change TV/mobile unless asked.
 10. After delivering, always remind the owner of the **deploy steps** in section 4.
 
@@ -63,13 +63,12 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-11-07 r55`, ~7,150 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-26 r57`, ~6,780 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
-| `LICENSE` | GPL-3.0 | See open issue #1 in section 7 |
+| `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
 | `netfin-new-badges.js` | **Reference copy** (runs from JS Injector, not jsDelivr) | Creates the C19 badges |
-| `Top_10_Carousel_Fix.js` | **Reference copy** (runs from JS Injector as "Top 10 Carousel Fix") | Desktop Top 10 rows: Previous button returns cleanly to card 1 via `cardBuilder.setScrollerPosition(scroller, 0, true)`; section IDs hard-coded (update with C15) |
-| `netfin-netflix.css` | **Created, NOT yet deployed** | Optional Netflix-look add-on (section 6) |
+| `Top_10_Carousel_Fix.js` | **Reference copy** (runs from JS Injector as "Top 10 Carousel Fix") | Desktop Top 10 rows: Previous button returns cleanly to card 1 via `cardBuilder.setScrollerPosition(scroller, 0, true)`; section IDs hard-coded (update with the consolidated Top 10 block) |
 
 ### Structure of `netfin-jf12.css`
 
@@ -79,7 +78,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 | **PART A** | Stock NetFin (header replaced; stray `}` at end removed) + a second `:root` block of 20 tokens the jf12 layer needs, inserted right after NetFin's `:root` | Bug fixes only |
 | **PART A2** | ElegantFin Media Bar add-on v26.09.05, single minified line, verbatim | No (replace whole line on upgrade) |
 | **PART B** | elegantfin-jf12 v26.10.13, verbatim, sections §1–§20 | No (replace whole part on upgrade) |
-| **PART C** | Reconciliation rules C1–C44 (in file order C1–C4, C6, C5, C7–C44) | **Yes — all new work goes here** |
+| **PART C** | Reconciliation rules C1–C45, with C15–C39 consolidated into one Top 10 block (in file order C1–C4, C6, C5, C7–C45) | **Yes — all new work goes here** |
 
 ### Tokens added in PART A (NetFin never defined these)
 
@@ -116,31 +115,12 @@ Hover red used in rules: `#ff4444` / `#ff3333`. Fonts: Rajdhani (body), Orbitron
 | C12 | Item pages (desktop): tagline + overview centred, `max-width: 60em` |
 | C13 | MUI tooltips (e.g. "User Menu"): `.MuiTooltip-popper .MuiTooltip-tooltip` → `font-size: .875rem`, weight 500, letter-spacing `.02em`, padding `.35em .75em`; no `!important` |
 | C14 | User (avatar) menu, desktop only: `#app-user-menu .MuiMenuItem-root` → `font-size: 1.1rem`, inner Typography / Button inherit; icons unchanged |
-| C15 | Netflix-style outlined rank numbers 1–10 on KefinTweaks rows `custom-1792455350614` (Top 10 Movies Today) and `custom-1792463008640` (Top 10 Shows Today), rows are now **Poster** cards (C15b/C16/C17 active). Thumb number: 70cqw Arial Black, `translateY(1.5cqw)` so the digit spans the image height and sits on its bottom edge; "10" 45cqw. Card widened by `--netfin-rankW` + left padding; number is a CSS counter in `::before`, Arial Black, grey 3px stroke, red on hover. Card is `container-type: inline-size`; **cqw = the image (content-box) width**, not the card. Box runs `left: 0` to `right: 78cqw` (posters) so it tucks under the image; `line-height: .79` sits the baseline on the image bottom. C15b = poster sizing (r13: `--netfin-top10PosterScale: .75` re-declares `--cardWidth` from `--effectiveWidth`/`--cardCount`/`--itemColumnGap` to shrink posters in these rows only; KefinTweaks has no known card-size setting; gap 0.85×cardWidth, height 150cqw, font 168cqw, "10" 98cqw); C15c = titles wrap to 2 lines. Section IDs change if a section is recreated |
-| C16 | Desktop Top 10 poster rows: C16a posters at 60% (`--netfin-top10PosterScale: .60`, `--cardWidth` recomputed, never self-referenced); C16b rank 10 gutter 1.40×cardWidth, digits left-anchored, scaleX(.95); C16c `.emby-scroller` shifted `left: -35px` to align with other rows. Carousel return-to-start lives in JS Injector script "Top 10 Carousel Fix" |
-| C17 | Mobile Top 10 poster rows: posters 75%, gutter .70×cardWidth, number 150cqw / 2px stroke; rank 10 gutter 1.25× and left-anchored |
-| C18 | iOS/Safari: rank numbers showed "0" (counter blocked by container-type style containment in WebKit) → literal `content: "1"`…`"10"` per `nth-child` |
+| **Top 10 (C15–C39, consolidated r57)** | One knob-driven block in PART C (see header comment there for knobs and history). Netflix-style outlined rank numbers 1–10 on KefinTweaks rows `custom-1792455350614` (Top 10 Movies Today) and `custom-1792463008640` (Top 10 Shows Today). Card widened by `--netfin-rankW` + left padding; number in `::before` (16:9: 70cqw, poster 168cqw), Arial Black, stroke `--netfin-rankStroke` #b3b3b3, red on hover. Card is `container-type: inline-size`; **cqw = the image (content-box) width**, not the card. Desktop posters 60% (`--netfin-top10PosterScale`), mobile 75%. Rank 10 as two layers: `::before` "1" + `::after` "0" (desktop `.35em` offset, mobile `--netfin-rank10ShiftMobile` .30em); gutters `--netfin-rank10W` .98 (desktop) / `--netfin-rank10WMobile` .80 (mobile). `paint-order: stroke fill` for fallback fonts (Android has no Arial Black). Ranks 1–9 fade into the poster via `mask-image` (`--netfin-rankFade` 65cqw → `--netfin-rankFadeEnd` 0); rank 10 darkens via a `.cardBox::before` shadow strip (`--netfin-rank10Shadow` 35cqw, `--netfin-rank10ShadowMax` .65). Digits written as literal `content` per `nth-child` (WebKit counter bug). `@media (hover: none)` cancels sticky red hover on touch. **Removed in r57 (effective styles unchanged):** C25/C26 abandoned rank-10 attempts, C32–C36 rank-10 mask fades (cancelled by C37), C34/C35 intermediate fade values, C38 shadow superseded by C39. Section IDs change if a section is recreated — update the consolidated block and `Top_10_Carousel_Fix.js` |
 | C19 | Netflix "Recently added" / "New Season" badges: styles `.cardScalable > .netfin-newBadge` (red tab, bottom-centre, hidden on desktop hover, `--netfin-newBadgeBottom` to lift it). Badge elements are created by JS Injector script **"NetFin New Badges"** (`netfin-new-badges.js`, kept in the repo for reference): script r22 rules: Added = DateCreated, Aired = PremiereDate (missing = counts as aired). Priority on show cards: **New Season** (season ≥2 added ≤14d AND season premiered ≤60d, or has an episode aired ≤14d; overrides Recently added so a just-downloaded currently-airing show reads "New Season") > **Recently added** (movie/series added ≤14d) > **New Episode** (unwatched non-special episode added ≤7d and aired ≤14d; also on episode cards with "Watch Now"). Air-date checks stop backfilled old seasons/episodes being called new. Cache resets on user switch; refresh every 15 min. Episodes/seasons: `IsMissing=false` + `LocationType !== "Virtual"` and air date must not be in the future (+1 day grace), so Coming Soon placeholders get no badge. Script ends with an `END OF NetFin New Badges` comment: JS Injector paste got truncated once and broke all injected scripts (KefinTweaks rows vanished) — check the last line after every paste, or load via Script URL from jsDelivr; matches `.card[data-id]` with `data-type` Movie/Series/Episode. Owner moved Jellyfin Enhanced rating tags to top-left so they don't collide with the badge |
 | C20 | Split "New Episode \| Watch Now" badge (Netflix style): script writes `.netfin-newBadge-main` (+ `.netfin-newBadge-cta` for New Episode, text set by `LABEL_WATCH`); badge is a flex row, red main half, white CTA half with #141414 text; Needs script r20+. (r21 removed C20's `@container (max-width: 9rem)` hide rule: it never matched, cause unknown) |
 | C21 | Poster cards (`.overflowPortraitCard`, `.portraitCard`): hide `.netfin-newBadge-cta`, red half gets full rounded top. Fixes "Watch N…" clipped on Top 10 posters |
 | C22 | Taller Media Bar, desktop only: one knob `--netfin-mediaBarHeight: 80vh` (vh only) sets both `#slides-container { height }` (overrides A2's 62%/57%) and `--ef12-mediaBarHeight` (§12 uses it to place home rows, v2 and v3 paths), so rows move down with the banner. Mobile/TV unchanged |
-| C23 | Mobile Top 10 rows: first card pulled left by `margin-left: calc(var(--cardWidth) * var(--netfin-top10ShiftMobile))`, originally `-.34`, now **`-.24`** (overridden in C29b), so the "1" lines up with other rows (desktop equivalent is C16c). Value measured from a screenshot, not getBoundingClientRect: retune if it looks off. Mobile only |
-| C24 | Rank numbers: thinner, lighter outline like Netflix. Knob `--netfin-rankStroke: #b3b3b3` is set **on the card** (r33, so both `::before` and C27's `::after` inherit it); stroke 2px desktop / 1.5px mobile (later doubled by C30) |
-| C25 | Rank "10" spacing `-.05em` (superseded) and desktop knob `--netfin-rank10W` = gutter multiplier for rank 10 |
-| C26 | Superseded: tried merging "1" and "0" with `paint-order`; read as two digits just touching. Values overridden by C27 |
-| C27 | Rank "10" as **two layers**, like Netflix: `::before` draws "1", `::after` draws "0" shifted right (em of its own font size), so the "0" sits in front of the "1". `::after` duplicates C15's number styling (font, line-height .79, translateY(1.5cqw) scaleX(.95), left-anchored). Hover rule for `::after` included |
-| C28 | Rank "10" tuning (owner-tested): desktop `--netfin-rank10W: .98`; mobile gutter `.98×cardWidth` (now overridden by C31); "0" offset `left: calc(.375rem + .35em)` (desktop; mobile overridden by C31) |
-| C29 | Mobile (Pixel 9) Top 10: C29a numbers 150cqw → **168cqw** (same as desktop) incl. rank 10's both layers; C29b first-card shift `-.34` → `-.24`; C29c `@media (hover: none)` cancels the sticky red hover number on touch screens |
-| C30 | Stray lines inside 3/4/8 on Android: no Arial Black there, fallback font builds digits from overlapping pieces and `-webkit-text-stroke` outlines each. Fix: `paint-order: stroke fill` on all rank numbers (not TV), stroke widths doubled to 4px desktop / 3px mobile to keep the same visible weight |
-| C31 | Mobile rank "10": "0" overlaps the "1" and the poster covers ~half the "0", like desktop. Cause: the fallback font's "1" is narrower than Arial Black's, so C28's .35em offset left the digits only touching. Knobs on the 10th card: `--netfin-rank10ShiftMobile: .30em` (**owner-tested r37**; r36 estimate .26em overlapped too much; lower = more overlap; the em resolves in `::after`) and `--netfin-rank10WMobile: .80` (gutter × cardWidth; lower = poster covers more of the "0"). If an iPhone renders Arial Black it may overlap more there; raise the offset towards .35em. Mobile only |
-| C32 | Netflix-style fade where the number meets the poster: `mask-image` gradient on the number (not an overlay, so any background works). Ranks 1–9 `::before`: full until `--netfin-rankFade` (45cqw) before the poster edge (box ends 22cqw under the poster, C15b), then down to `--netfin-rankFadeEnd` (.15) at the edge. Rank 10: fade on the "0" (`::after`) in % of its own box, `--netfin-rank10FadeStart` 15% → `--netfin-rank10FadeStop` 55%; the "1" is not masked. Knobs on the card. Estimated, not owner-tested yet. Desktop + mobile |
-| C33 | Fix for C32: the mask clipped the bottom of the numbers (digits overflow their box by design). Number boxes get `box-sizing: content-box; padding-bottom: 20cqw` so the mask covers the overflow; digits don't move. Any future mask/clip on rank numbers must allow for this overflow |
-| C34 | Rank "10": the "0" faded too early (C32's 15%→55% faded nearly all of its visible half and let the "1" show through). Now `--netfin-rank10FadeStart: 32%`, `--netfin-rank10FadeStop: 60%` (poster edge ≈ 50% of the "0"). Estimated, not owner-tested yet |
-| C35 | Stronger, Netflix-like fade (overrides C32/C34 values): `--netfin-rankFade: 65cqw`, `--netfin-rankFadeEnd: 0` (outline gone at the poster edge); rank 10 "0" fades 25%→52%. Estimated, not owner-tested yet |
-| C36 | Rank "10": the "0" showed no fade with %-based stops (C32/C34/C35), likely because its box is wider than the glyph so the fade sat under the poster (not confirmed in DevTools). Mask on `::after` now uses em stops from the 0's left edge: `--netfin-rank10FadeFrom: .12em` → `--netfin-rank10FadeTo: .45em` (≈ poster edge). Old % knobs unused. Fade on 1–9 (C35) owner-approved r41; rank 10 fade (C36) owner-approved r42 |
-| C37 | Rank "10" shadow like Netflix (r43): C36's mask also faded the "0"'s opaque fill, so the "1" showed through the "0". Mask on `::after` removed (`mask-image: none`); instead a black gradient strip on the 10th card's `.cardBox::before` (`right: 100%`, height 156cqw, z-index via `.cardBox` above the digits) darkens the "0" towards the poster, so it stays solid in front of the "1". Knobs on the 10th card: `--netfin-rank10Shadow: 30cqw` (width), `--netfin-rank10ShadowMax: .85` (darkness at poster edge). Old C34–C36 fade knobs now unused. Owner-tested r43: "0" now solid in front of the "1"; strength tuned in C38. Ranks 1–9 keep the C35 mask fade. Desktop + mobile |
-| C38 | Rank "10" shadow stronger (r44): r43 screenshot showed the 0's outline (inner curve) still readable at the poster edge, while 1–9 fade to nothing (C35). `--netfin-rank10Shadow: 40cqw`, `--netfin-rank10ShadowMax: 1`, gradient transparent → 55% at 45% → full black from 85%. Superseded by C39: the full-black zone hid the 0's inner circle (owner report). Open question: in the r43 screenshot the 0's outline looked thinner than the 1's (both should be 4px desktop, C30); cause not confirmed, needs Inspect of `::after` |
-| C39 | Rank "10" shadow softened (r45): C38's full-black last 15% hid the 0's inner circle, which sits right beside the poster. No fully black zone now: `--netfin-rank10Shadow: 35cqw`, `--netfin-rank10ShadowMax: .65`, gradient transparent → 40% of max at 50% → max at the poster edge. Netflix keeps the whole 0 outline readable, only dimmed. Estimated, not owner-tested yet |
+| C23–C39 | Top 10 refinements (desktop/mobile sizing, rank-10 layers, fade, shadow) — folded into the consolidated block above in r57; final effective values only |
 | C40 | Login card transparency, one knob (r46): `--netfin-loginCardBg: rgba(0,0,0,.45)` on `:root:is(.layout-desktop,.layout-mobile)`, applied with `!important` at (1,5,0) so the owner's Custom CSS can't override it by accident. Owner had lowered the PART A card background .82 → .45. Desktop + mobile, TV unchanged |
 | C41 | Mobile login backdrop (r47): PART A `.layout-mobile .backgroundContainer.withBackdrop { background: #000 }` (meant for item pages) covered the poster backdrop on the phone login page, so the card sat on solid black. On `body:has(#loginPage:not(.hide))` only: desktop-style gradient (black at bottom → `rgba(0,0,0,.18)`), opacity .9. Own block (`:has()`). Owner-tested: works |
 | C42 | Login welcome lockup (r48–r52). Old PART A `::before` on `.manualLoginForm`/`.visualLoginForm` could never show (forms hidden on this SSO server, `--loginPageText` commented out); now `content: none`. Current version (C42d, r52) on the card `#loginPage .padded-left.padded-right.padded-bottom-page`: `::before` = big "JELLYFLIX" (`--loginPageText`, Orbitron 900 34px, red glow, no underline) **in normal flow**; `::after` = small grey "WELCOME TO" (`--loginWelcomeText`, 11px, .45em tracking) absolutely at `top: 22px` inside an enlarged `padding-top: 52px`. Mobile 28px / 10px. Knobs: gap to "PLEASE SIGN IN" = `::before` margin-bottom (22px / 18px mobile); eyebrow gap = padding-top. Card gets `position: relative`. r52 not owner-tested yet |
@@ -162,7 +142,6 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
 2. Purge the jsDelivr cache (open in a browser, wait for `"status": "finished"`):
    - `https://purge.jsdelivr.net/gh/alleyu2/netfin-custom@main/netfin-jf12.css`
    - `https://purge.jsdelivr.net/gh/alleyu2/netfin-custom@main/netfin-classic-navbar.css`
-   - `https://purge.jsdelivr.net/gh/alleyu2/netfin-custom@main/netfin-netflix.css` (if used)
 3. Hard-refresh Jellyfin (Ctrl+F5); fully restart desktop/mobile apps.
 4. Verify in the browser console:
    ```js
@@ -230,32 +209,11 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
 | Top 10 Shows Today (thumb cards) | **Collection** (SmartLists playlists only offer Episode, not Series), Series, External List = `https://trakt.tv/shows/trending`, same sort/limit | Endpoint **Custom**, path `/Items`, Sort By Default, Limit 10, Series, Collection parent chip |
 
 - Versions at setup: Jellyfin 12.2, SmartLists 12.0.3.0. Trakt API key set in SmartLists Settings → External Lists.
-- Recreating the playlist changes its ID (update the path); recreating a KefinTweaks section changes its section ID (update every Top 10 rule that names them: C15–C18, C23–C39, and the Top 10 Carousel Fix script).
+- Recreating the playlist changes its ID (update the path); recreating a KefinTweaks section changes its section ID (update the section IDs in the consolidated Top 10 block in `netfin-jf12.css` and in the Top 10 Carousel Fix script).
 
 ---
 
-## 6. Optional: `netfin-netflix.css` (not deployed yet)
-
-A separate add-on, loaded **after** `netfin-jf12.css` and **instead of** `netfin-classic-navbar.css`.
-Sections N1–N8, each independent (delete a section to keep NetFin's version):
-
-- **N1** palette: charcoal #141414/#181818, grey borders #2b2b2b, white hover tints; matching `--jf-palette-*Channel`
-- **N2** font: Netflix Sans / Helvetica Neue / Segoe UI stack (overrides NetFin's `!important` font list)
-- **N3** top bar: plain text links (no pills, no icons), current library bold white, brand as red uppercase wordmark
-- **N4** Media Bar hero: no border, 6px radius, left + bottom vignette via `.backdrop-container::after`
-  *(unverified against the plugin's real HTML)*, Netflix rating box, white Play, translucent grey
-  info/favourite/Trailer buttons. Uses `#slides-container:not(#nf)` to gain ID specificity.
-- **N5** row titles: sentence case, bold, no red underline or pulse
-- **N6** cards: no border, no red sweep, slight darken on hover, text stays white
-- **N7** white Play buttons on item pages and card overlays
-- **N8** grey/white hover colours instead of red
-
-Known limit: the hero stays an inset card. A full-bleed Netflix hero would need changes inside PART A2/B
-geometry (§12) and should be done in `netfin-jf12.css` PART C, not this add-on.
-
----
-
-## 7. Open issues / to-do
+## 6. Open issues / to-do
 
 1. **License:** repo is GPL-3.0, but elegantfin-jf12 is GPL-2.0. Compatible only if it's "GPL-2.0 or later".
    Owner should check mihaif7's LICENSE; if GPL-2.0-only, switch the repo to GPL-2.0. (Not legal advice.)

@@ -21,11 +21,12 @@ It combines three upstream projects into one stylesheet:
 Paste this at the **very top** of **Dashboard → General → Custom CSS**. Browsers ignore an `@import` that comes after any other rule.
 
 ```css
-/* NetFin for Jellyfin 12 */
-@import url("https://cdn.jsdelivr.net/gh/alleyu2/netfin-custom@main/netfin-jf12.css");
+/* NetFin for Jellyfin 12 — pin to a release tag (or commit SHA) so a
+   broken push can't silently break the theme; bump the tag/SHA on update. */
+@import url("https://cdn.jsdelivr.net/gh/alleyu2/netfin-custom@v1.0.0/netfin-jf12.css");
 
 /* Optional: shows the server name as a pill button, like the old navbar. Must come after the line above. */
-@import url("https://cdn.jsdelivr.net/gh/alleyu2/netfin-custom@main/netfin-classic-navbar.css");
+@import url("https://cdn.jsdelivr.net/gh/alleyu2/netfin-custom@v1.0.0/netfin-classic-navbar.css");
 ```
 
 **Do not also load** stock NetFin, ElegantFin, the ElegantFin Media Bar add-on, or the elegantfin-jf12 companion sheet. All of them are already built into `netfin-jf12.css`, and loading them again causes conflicts.

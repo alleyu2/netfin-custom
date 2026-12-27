@@ -1,3 +1,10 @@
+// Top 10 Carousel Fix — desktop "Previous" button returns cleanly to card 1.
+//
+// Section IDs below MUST match the consolidated Top 10 block in
+// netfin-jf12.css (header comment: "TOP 10 — CONSOLIDATED"). If a
+// KefinTweaks row is recreated, update both files:
+//   custom-1792455350614  (Top 10 Movies Today)
+//   custom-1792463008640  (Top 10 Shows Today)
 (() => {
   // Avoid duplicate listeners if the injector runs again.
   if (window.__netfinTop10CarouselFix) return;
