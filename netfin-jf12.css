@@ -4543,7 +4543,7 @@ body:has(.videoOsd-appBar) .MuiAppBar-root + div[aria-hidden="true"] {
         text-align: center;
     }
 
-    body:has(.MuiAppBar-root):not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container .button-container {
+    body:has(.MuiAppBar-root):not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) body:has(.MuiAppBar-root) #slides-container .button-container {
         margin-top: 0.85em;
         gap: 0.75rem;
     }
@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-26 r57"; }
+:root { --netfin-build: "2026-12-27 r58"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -6778,3 +6778,110 @@ html:root.layout-mobile body .sso-instructions :is(p, li) { font-size: 16px !imp
    (blur(12px) then var(--blurDefault), lines ~2983/2986) lives in PART A
    and was deliberately left untouched. */
 :root { --netfin-accent-red: #ff4444; }
+
+/* C46. Media Bar palette (r58, closes Issue #2). Verified live against the
+   Media Bar Enhanced DOM (1920x1080, build r57): star is a Material
+   Icons ligature span.star-rating-container > .star (gold rgb(242,176,30));
+   separators are i.separator-icon (already grey rgb(160,160,160) — pinned
+   here so they cannot drift); counter is #slide-counter >
+   .slide-counter-text on a translucent pill; progress is
+   .media-bar-progress-bar > .media-bar-progress-fill (white fill on a
+   grey track). Re-themes to Netflix monochrome: white / grey, with
+   var(--netfin-accent-red) as the ONLY accent (progress fill). The
+   .dot.active red comes from C7; non-active dots are pinned to
+   translucent white here. .age-rating gets Netflix's outlined maturity
+   treatment (white text, rgba(255,255,255,.4) border) instead of the
+   add-on's dark-red border. No !important needed: (1,1,0) beats the
+   add-on's single-class rules. */
+#slides-container .star-rating-container .star {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+#slides-container .star-rating-container { color: #fff; }
+#slides-container .separator-icon { color: #a3a3a3; }
+#slides-container .age-rating {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .4);
+  background: rgba(0, 0, 0, .25);
+}
+#slides-container #slide-counter {
+  background: rgba(0, 0, 0, .55);
+  border-radius: 4px;
+}
+#slides-container .slide-counter-text { color: #fff; }
+#slides-container .media-bar-progress-bar { background: rgba(255, 255, 255, .35); }
+#slides-container .media-bar-progress-fill { background: var(--netfin-accent-red); }
+#slides-container .dot { background: rgba(255, 255, 255, .5); }
+
+/* C47. Media Bar top gap (r58, closes Issue #3). Root cause: PART A2's
+   @media (min-width:75em) rule sets #slides-container
+   top: calc(var(--appBarHeight) + 1.25em) (measured 93px), and PART B
+   §12 positions .homeSectionsContainer from the SAME terms
+   (var(--appBarHeight) + 1.25em + var(--ef12-mediaBarHeight) + 0.5rem
+   - var(--ef12-appBarHeight)), so the rows track the hero's top
+   formula. PART B's v2 path only. --slideshow-content-top stays
+   UNTOUCHED (still empty/undefined, as in Phase 2A) — this is a
+   targeted top override, not a variable definition.
+   Desktop only: top: 0 puts the hero under the fixed, transparent
+   .MuiAppBar-root (z-index 1100, above the hero's z-index 1), so the
+   nav stays clickable and legible over the backdrop — Netflix-style.
+   The rows rule below subtracts exactly the hero-top terms
+   (var(--appBarHeight) + 1.25em) from PART B's formula, preserving the
+   measured 22px hero-to-rows gap. Mobile (<75em) is deliberately
+   unchanged: PART B's mobile rows formula has no app-bar term and the
+   hero already accounts for safe-area insets via the halved
+   --appBarHeight rule. */
+@media (min-width: 75em) {
+:root.layout-desktop body:has(.MuiAppBar-root) #slides-container {
+  top: 0;
+}
+}
+@media (min-width: 75em) {
+  :root.layout-desktop body:has(.MuiAppBar-root):has(#slides-container):not(:has(#slides-container .slide-content)):not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) .homeSectionsContainer {
+    top: calc(var(--ef12-mediaBarHeight) + 0.5rem - var(--ef12-appBarHeight)) !important;
+  }
+}
+
+/* C48. Netflix-style hero Play & Info buttons (r58). Verified live:
+   Play is .button-container > button.play-button (DOM order 1, flex
+   order from C9), currently NetFin-red pill (rgb(204,0,0), radius
+   44.44px, 8px 16px padding from C8 !important, no hover state);
+   Info is the empty button.detail-button (39x39, transparent, 50%
+   radius, glyph via ::before); Trailer is button.trailer-button
+   (transparent, 7.44px radius). Play becomes white fill / black text /
+   4px radius / 700, hover dims to 75% white. Info and Trailer become
+   translucent dark grey rgba(109,109,110,.7), white glyphs, 4px
+   radius, hover darkens. Scoped to body:has(.MuiAppBar-root) #slides-container .button-container
+   so item-page / library buttons are untouched. The favourite /
+   watchlist button is a circle icon and is left as-is. Play padding
+   uses !important to beat C8's !important sizing. */
+body:has(.MuiAppBar-root) #slides-container .button-container .play-button {
+  background: #fff;
+  color: #000;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  font-weight: 700;
+  padding: 12px 28px !important;
+}
+body:has(.MuiAppBar-root) #slides-container .button-container .play-button::before { color: #000; }
+body:has(.MuiAppBar-root) #slides-container .button-container .play-button:hover {
+  background: rgba(255, 255, 255, .75);
+}
+body:has(.MuiAppBar-root) #slides-container .button-container :is(.detail-button, .trailer-button) {
+  background: rgba(109, 109, 110, .7);
+  color: #fff;
+  border: 1px solid rgba(109, 109, 110, .7);
+  border-radius: 4px;
+}
+body:has(.MuiAppBar-root) #slides-container .button-container :is(.detail-button, .trailer-button)::before {
+  color: #fff;
+}
+body:has(.MuiAppBar-root) #slides-container .button-container :is(.detail-button, .trailer-button):hover {
+  background: rgba(85, 85, 86, .9);
+  border-color: rgba(85, 85, 86, .9);
+}
+@media only screen and (max-width: 400px) and (orientation: portrait) {
+  body:has(.MuiAppBar-root) #slides-container .button-container .play-button {
+    padding: 10px 20px !important;
+  }
+}
