@@ -34,7 +34,7 @@ Paste this at the **very top** of **Dashboard → General → Custom CSS**. Brow
 
 ### 2. Optional scripts (JavaScript Injector plugin)
 
-The two `.js` files need the **JavaScript Injector** plugin. In **Dashboard → Plugins → JavaScript Injector**, add one script per file and enable it. For each script, either:
+The two `.js` files need the **JavaScript Injector** plugin. They are reference copies in this repo — they run from JS Injector (paste or Script URL below), not via Custom CSS `@import` or a `<script>` tag. In **Dashboard → Plugins → JavaScript Injector**, add one script per file and enable it. For each script, either:
 
 - **paste** the whole file into the code box, or
 - set **Script URL** to the jsDelivr link:
@@ -54,7 +54,7 @@ Run this in the browser console (F12) on your Jellyfin page:
 getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
 ```
 
-It returns the build tag, for example `"2026-10-29 r21"`. If it returns nothing, the file isn't loading.
+It returns the build tag, for example `"2026-12-26 r56"`. If it returns nothing, the file isn't loading.
 
 ### After updating the files
 
@@ -89,7 +89,7 @@ If the build tag still shows the old version after a purge, pin the import to th
 | **PART A** | Stock NetFin, plus the colour and style settings the Jellyfin 12 layer needs |
 | **PART A2** | ElegantFin Media Bar add-on v26.09.05, unmodified |
 | **PART B** | elegantfin-jf12 v26.10.13, unmodified |
-| **PART C** | Rules that make NetFin and the Jellyfin 12 layer work together, plus the Netflix-style extras (C1–C21) |
+| **PART C** | Rules that make NetFin and the Jellyfin 12 layer work together, plus the Netflix-style extras (C1–C45) |
 
 The load order matches what elegantfin-jf12 expects: base theme, then the Media Bar add-on, then the Jellyfin 12 sheet. PART C comes last so its fixes win.
 
@@ -159,6 +159,8 @@ The ElegantFin Media Bar add-on, unmodified. It turns the banner into an inset c
 | **C19** | Style for the **"Recently added" / "New Season"** badge from `netfin-new-badges.js`: a red tab centred on the bottom edge of the image, hidden on hover so it doesn't cover the Play button |
 | **C20** | Split **"New Episode \| Watch Now"** badge (red + white), as on Netflix |
 | **C21** | Poster cards show only the red "New Episode" half, because both halves don't fit on narrow posters |
+| **C22–C44** | Later PART C refinements (Top 10 rank geometry, login lockup, Authentik / Quick Connect ordering) — see the comment blocks in `netfin-jf12.css` |
+| **C45** | Single accent token `--netfin-accent-red` for the PART C hover / Top 10 rank accents (previously hard-coded `#ff4444`) |
 
 ### Netflix-style badges (`netfin-new-badges.js`)
 
