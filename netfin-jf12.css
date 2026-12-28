@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-27 r60"; }
+:root { --netfin-build: "2026-12-28 r61"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7151,45 +7151,54 @@ html #slides-container .age-rating {
   padding: 2px 6px;
 }
 
-/* C52. Red "TOP 10" corner chip on the two KefinTweaks Top 10 rows
-   (Phase 4.2). Scoped to the same section IDs as the consolidated Top 10
-   block (r57) and Top_10_Carousel_Fix.js. Host: .cardScalable::after —
-   .cardScalable is position: relative + overflow: hidden, and its
-   ::after is free. .card::before is the rank numeral (left gutter, z 0)
-   and .card::after is taken by the rank-10 shadow strip on nth-child(10),
-   so neither can host the chip. The chip is flush top-right with a
-   bottom-left radius (folded-ribbon feel) and clips to the card's 4px
-   corner. Colour choice: Netflix red #e50914 literal, NOT
-   var(--netfin-accent-red) (#ff4444, too light for a solid chip).
-   Font size in cqw resolves against the .card container's content box
-   (the poster width), so the chip scales with the card on mobile.
-   Collision handling: the top-right corner is occupied by JE's
-   .rating-overlay-container (rightGap 1px, dy 1px), so the rating tag
-   is hidden strictly inside these two rows; quality (top-left) and
-   awards (top-left, stacked) are untouched, and C19 New Badges sit
-   bottom-centre. No impact on cards[0] gutter padding (that lives on
-   .card padding-left, untouched here). TV excluded, matching the
-   consolidated block. */
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card .cardScalable::after {
-  content: "TOP\A 10";
-  white-space: pre;
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 4;
-  box-sizing: border-box;
-  padding: .45em .55em .35em;
-  background: #e50914;
-  color: #fff;
-  font-family: "Rajdhani", "Segoe UI", sans-serif;
-  font-size: clamp(8px, 9cqw, 14px);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: .03em;
-  text-transform: uppercase;
-  border-radius: 0 0 0 6px;
-  pointer-events: none;
+/* C52 — retired in r61 (redundant inside ranked Top 10 rows; reserved for future cross-row JS badge) */
+
+/* C53. Netflix billboard polish (r61). Verified live (r60, 1920x1080):
+   hero is #slides-container > .slide (864px, top 0 per C47) with explicit
+   overlay divs, NOT ::before/::after: .backdrop-container (z auto) under
+   .gradient-overlay (z 4, diagonal linear-gradient(37deg, rgba(0,0,0,.2)
+   32%, rgba(29,29,29,.07) 47%, transparent) — too weak over bright
+   backdrops) under content (z 5). Page surface is html's
+   linear-gradient(0deg, #000 35%, #0d0d0d), so the hero's bottom edge
+   sits inside the solid-black band — the bottom dissolve lands on #000.
+   Logo: .logo-container > img.logo (contain, maxH 70%, brightness(1.1),
+   no drop-shadow; all 8 slides in rotation use logos, fallback text
+   title unobserved — handled defensively). Metadata: .info-container >
+   .misc-info is already flex/center/gap 10px (C46 palette, C51 age
+   badge rgba(20,20,20,.78) + white border). Synopsis: .plot-container
+   > .plot, 14.88px/20.09px, no clamp, full hero width — a 363-char
+   plot reaches 4+ lines at 1180 and crowds the button row. Vertical
+   tops of logo/info/genre/plot/buttons are add-on-absolute; C53 does
+   not move them (C47's 22px gap and navbar clickability preserved) —
+   it clamps the only element that can overflow into the button zone.
+   Scrim + logo + plot rules are width-independent; the logo cap is a
+   ceiling (min(100%, 540px) / 260px) so 1180's already-scaled logo is
+   untouched. */
+#slides-container .slide .gradient-overlay {
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .34) 38%, rgba(0, 0, 0, 0) 68%),
+    linear-gradient(to top, #000 0%, rgba(0, 0, 0, .78) 12%, rgba(0, 0, 0, 0) 30%);
 }
-:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card .cardScalable .rating-overlay-container {
-  display: none;
+#slides-container .slide .logo-container img.logo {
+  max-width: min(100%, 540px);
+  max-height: 260px;
+  filter: brightness(1.1) drop-shadow(0 4px 14px rgba(0, 0, 0, .65));
+}
+#slides-container .slide .logo-container:not(:has(img.logo)) {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+}
+#slides-container .slide .plot {
+  max-width: 48ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+}
+#slides-container .slide :is(.info-container, .genre) {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
 }
