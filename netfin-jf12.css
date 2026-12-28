@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-28 r63"; }
+:root { --netfin-build: "2026-12-28 r64"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7357,4 +7357,52 @@ html #slides-container .age-rating {
 #searchPage .noItemsMessage {
   color: #e5e5e5;
   font-size: 1.15em;
+}
+
+/* C56. Netflix card-style hero (r64). Verified live (r60, 1920x1080):
+   C47 put #slides-container at top: 0, so the backdrop's top was cut
+   off under the fixed transparent .MuiAppBar-root (67px) and the hero
+   ran square-cornered edge to edge of its --sidePadding inset
+   (63px). Netflix's current billboard is a rounded card sitting BELOW
+   the nav with a gap, not a full-bleed image under it.
+   Desktop only (>=70em, layout-desktop, same scope as C47): put the
+   hero below the nav at calc(var(--ef12-appBarHeight) + 1.25em)
+   (85.8px, ~19px below the 67px nav — --ef12-appBarHeight, NOT
+   --appBarHeight: PART B halves --appBarHeight on #slides-container
+   itself below 75em, which would shrink the top to 52px), round +
+   clip the container, and drop the .slide frame border. The rows
+   rule re-adds the hero-top terms C47 subtracted, so the measured
+   22px hero-to-rows gap is preserved (rows move down by exactly the
+   hero-top delta). PART B already
+   insets the hero symmetrically (left: var(--sidePadding), width
+   calc(100vw - var(--sidePadding)*2)) — left/right are left alone.
+   Below 75em the rows formula is mediaBarHeight-based (no app-bar
+   term) and already tracks the --ef12-appBarHeight + 1.25em top, so
+   the 22px gap holds there too. Mobile (<70em) is unchanged:
+   Netflix's phone hero is full-bleed,
+   and PART B's mobile rows formula has no app-bar term.
+   NOTE: media-query em uses the INITIAL font-size (16px), so
+   (min-width: 75em) = 1200px — it misses 1180 entirely (C47's top:0
+   and rows subtraction do not apply there; PART B's own top and
+   rows formula already agree at 1180). The card-shape gate is
+   therefore 70em (1120px), while the rows re-coupling stays at
+   75em to mirror exactly the range C47's subtraction covers. */
+@media (min-width: 70em) {
+  :root.layout-desktop body:has(.MuiAppBar-root) #slides-container {
+    top: calc(var(--ef12-appBarHeight) + 1.25em);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  :root.layout-desktop body:has(.MuiAppBar-root) #slides-container .slide {
+    border: 0;
+    border-radius: inherit;
+  }
+}
+@media (min-width: 75em) {
+  :root.layout-desktop body:has(.MuiAppBar-root):has(#slides-container):not(:has(#slides-container .slide-content)):not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) .homeSectionsContainer {
+    /* C47's subtracted formula + the hero top delta (--ef12-appBarHeight
+       + 1.25em, the same terms as the card rule above) = the original
+       PART B formula with the halved/un-halved app-bar var unified. */
+    top: calc(var(--ef12-mediaBarHeight) + 1.25em + 0.5rem) !important;
+  }
 }
