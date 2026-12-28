@@ -24,7 +24,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r58"`, so next is `r59`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r59"`, so next is `r60`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-27 r58`, ~6,885 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-27 r59`, ~7,025 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -129,6 +129,8 @@ Hover red used in rules: `#ff4444` / `#ff3333`. Fonts: Rajdhani (body), Orbitron
 | C46 | Media Bar palette (r58, closes issue #2). Live-verified MBE DOM: gold star = `.star-rating-container .star` Material ligature (rgb(242,176,30) → white); separators `i.separator-icon` already grey, pinned #a3a3a3; counter `#slide-counter` / `.slide-counter-text` (pill → 4px, rgba(0,0,0,.55)); progress `.media-bar-progress-bar` track white 35%, fill `var(--netfin-accent-red)`; `.dot` non-active translucent white (`.dot.active` red from C7); `.age-rating` Netflix outlined maturity (white text, rgba(255,255,255,.4) border). |
 | C47 | Media Bar top gap (r58, closes issue #3). Root cause: PART A2 `@media (min-width:75em)` `#slides-container { top: calc(var(--appBarHeight) + 1.25em) }` (93px measured) and PART B §12 positions `.homeSectionsContainer` from the same terms. Desktop only: hero `top: 0` (under the fixed transparent `.MuiAppBar-root`, z-index 1100 — nav stays clickable) and the rows rule subtracts exactly the hero-top terms, preserving the 22px hero→rows gap. `--slideshow-content-top` deliberately NOT defined (stays empty, as Phase 2A found). Mobile untouched (safe-area handled by PART B halved --appBarHeight). |
 | C48 | Netflix hero Play & Info buttons (r58). Play (`.button-container .play-button`): white fill, black text/glyph, 1px white border, 4px radius, 700, 12px 28px padding (`!important` to beat C8), hover dims to rgba(255,255,255,.75). Info (`.detail-button`) and Trailer (`.trailer-button`): translucent rgba(109,109,110,.7), white glyphs, 4px radius, hover darkens to rgba(85,85,86,.9). Favourite/watchlist circle left as-is. Scoped to `#slides-container .button-container` — item-page buttons untouched. |
+| C49 | Card geometry tokens (r59, Phase 3B). `--netfin-card-radius: 4px`, `--netfin-card-gap: 0.5em`, `--netfin-row-title-size: 20px`, `--netfin-row-title-weight: 500` on `:root`. Radius on `.cardScalable` / `.cardImageContainer` / `.cardOverlayContainer` only — paper lists (`PART A .visualCardBox .cardScalable { border-radius: 0 !important }`) and Cast & Crew avatars (ID-scoped 50%, re-asserted) untouched. Library/detail `itemsContainer.vertical-wrap` gap 1em → 0.5em (widths come from `--cardWidth` calc, so column breakpoints are safe; Top 10 inners have no `.vertical-wrap`). Row titles 20px/500; custom rails need `.homePage .homeSectionsContainer [data-section-id] h2.sectionTitle` (0,4,1) to beat KefinTweaks homeScreen.css `(0,3,1)` + PART C `.sectionTitleTextButton > *` zeroing. |
+| C50 | Desktop-only card hover lift (r59, Phase 3B). Gated by `@media (hover: hover) and (pointer: fine)` + `:root.layout-desktop` — mobile/TV get zero lift. `.card-hoverable:hover/:focus-visible .cardScalable` → `scale(1.04)`, shadow, `z-index: 3`, 180ms `cubic-bezier(0.25, 0.8, 0.25, 1)`; `:active` → `scale(1.01)`/75ms. Clipping handled by balanced headroom on non-Top-10 `.emby-scroller` (`padding-block: 18px; margin-block: -18px`) — never `overflow-y: visible` on an `overflow-x: auto` scroller. Top 10 rows (`custom-1792455350614`, `custom-1792463008640`) excluded via `:not()` on both lift and headroom. Verified in harness (headless reports `pointer: none`, so lift was proven with a temporary ungated probe sheet): `matrix(1.04)`, `scrollHeight == clientHeight`, no edge clipping, leftmost card included. Reduced-motion disables transitions. |
 ### `netfin-classic-navbar.css`
 
 Upstream classic-navbar v26.10.13 verbatim, plus:
