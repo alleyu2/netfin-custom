@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-28 r62"; }
+:root { --netfin-build: "2026-12-28 r63"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7288,4 +7288,73 @@ html #slides-container .age-rating {
 }
 #itemDetailPage #listChildrenCollapsible .listItem:hover {
   background: rgba(255, 255, 255, .08);
+}
+
+/* C55. Netflix search polish (r63). Verified live (r62, 1920x1080,
+   empty state + "dune" query + no-results): the Search view is JF12
+   NATIVE — #searchPage > .searchFields > .searchFieldsInner >
+   .inputContainer > #searchTextInput.emby-input.searchfields-txtSearch
+   (currently dark-red pill, radius 65.47px, 1px rgba(204,0,0,.28)
+   border, placeholder #757575, no visible focus feedback).
+   KefinTweaks is installed (style sheets only; no enhanced-search DOM),
+   and Jellyseerr adds the #jellyseerr-search-icon img inside the
+   inputContainer plus a "Discover on Seerr" .verticalSection — both
+   left alone. There are NO filter pills, category tabs, selects, or
+   clear button in the Search DOM, so C55 harmonizes the empty-state
+   suggestion links instead: .searchSuggestions > .button-link become
+   C51 monochrome chips, with the white-fill/black-text hover matching
+   C48's primary button (the one active-state pattern used here).
+   Results are plain .verticalSection > .sectionTitle + .card grids;
+   .cardScalable is already 4px via C49 (its title rule is scoped to
+   .homeSectionsContainer, so Search titles still compute 22.32px —
+   re-asserted here with the C49 tokens, layout-desktop only: the
+   SUGGESTIONS H2's em-based underline pseudo-element overflows the
+   390px viewport at 20px, so mobile keeps JF's small header size).
+   C50's desktop lift already
+   covers .verticalSection cards and .itemsContainer.vertical-wrap;
+   no lift rule is added here. People are discriminated by
+   .card[data-type="Person"] (no class difference vs Movie/Series
+   cards) and get C49-style circular avatars; Studios keep square
+   cards. No-results: .noItemsMessage.centerMessage. */
+#searchPage #searchTextInput {
+  background: rgba(20, 20, 20, .85);
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 4px;
+  outline: none;
+}
+#searchPage #searchTextInput:focus {
+  /* JF core sets border-*-color longhands !important on .emby-input:focus,
+     so the shorthand loses — longhands with !important are required. */
+  border-top-color: #fff !important;
+  border-right-color: #fff !important;
+  border-bottom-color: #fff !important;
+  border-left-color: #fff !important;
+  box-shadow: 0 0 0 1px #fff;
+}
+#searchPage #searchTextInput::placeholder {
+  color: #aaa;
+}
+#searchPage .searchSuggestions .button-link {
+  display: inline-block;
+  background: rgba(20, 20, 20, .78);
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 4px;
+  padding: 6px 12px;
+  margin: 4px;
+  color: #e5e5e5;
+}
+#searchPage .searchSuggestions .button-link:hover {
+  background: #fff;
+  color: #000;
+}
+:root.layout-desktop #searchPage .sectionTitle {
+  font-size: var(--netfin-row-title-size) !important;
+  font-weight: var(--netfin-row-title-weight) !important;
+}
+#searchPage .card[data-type="Person"] .cardScalable {
+  border-radius: 50%;
+}
+#searchPage .noItemsMessage {
+  color: #e5e5e5;
+  font-size: 1.15em;
 }
