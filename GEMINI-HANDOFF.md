@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C57**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C58**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-28 r64"`, so next is `r65`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-28 r65"`, so next is `r66`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-28 r64`, 7,408 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-28 r65`, 7,423 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -251,3 +251,6 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
     `#slides-container` itself below 75em — 16px radius + `overflow: hidden`, `.slide` border
     dropped. Rows re-coupled with the same delta so the 22px hero-to-rows gap holds at 1920 and
     1180. Mobile unchanged (full-bleed).
+12. **Hero height 62vh (r65, C57):** C56's below-nav hero at C22's 80vh left only ~108px of
+    the first row visible. Desktop ≥70em restores 62vh via `--netfin-mediaBarHeight`
+    (C22's single knob; container height + rows coupling both resolve from it), 22px gap kept.
