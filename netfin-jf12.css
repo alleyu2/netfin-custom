@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-27 r59"; }
+:root { --netfin-build: "2026-12-27 r60"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7039,4 +7039,157 @@ html.layout-mobile body:has(.MuiAppBar-root) #slides-container .button-container
   :root.layout-desktop .card-hoverable .cardScalable {
     transition: box-shadow 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
   }
+}
+
+/* C51. Jellyfin Enhanced badge unification (Phase 4.2).
+   Live-inspected DOM (Jellyfin 12 + JellyfinEnhanced, 1920x1080):
+   every poster/backdrop card carries
+     .cardScalable > .je-tag-host (absolute, top/right 0)
+       slot 1 (top-left):  .quality-overlay-container >
+                             .quality-overlay-label.resolution / .video-codec /
+                             .audio-codec (one element per token, e.g. "4K"
+                             + "DV"), stacked with .awards-overlay-container >
+                             .awards-link > .awards-tag
+       slot 2 (top-right): .rating-overlay-container > .rating-tag >
+                             .rating-star-icon + .rating-text
+   JE shipped them as rgba(0,0,0,.6) fills with a corner-only radius and
+   (quality label only) a transparent 1px border — fine individually, but
+   the mix read as multi-style clutter against C19's red New Badges.
+   This rule only unifies the SURFACE (dark-translucent fill, 1px
+   hairline, 3px radius, white text); font size/weight/padding stay JE's,
+   so chips keep scaling with card width. The star glyph and its
+   --je-rating-source-color are left alone. Maturity ratings use
+   .mediaInfoOfficialRating (hero .age-rating and the Item Detail info
+   row share it): transparent fill + dark-red border became an outlined
+   dark-translucent badge for contrast over bright posters and info rows.
+   No overlap with C19-C21: New Badges sit bottom-centre (z-index 3);
+   JE tags occupy the top corners only.
+
+   Why the doubled/tripled .je-tag-host and !important: JE injects its
+   own inline sheet AFTER Custom CSS, and its per-token rules are
+   !important with tripled selectors, e.g.
+     .quality-overlay-container.quality-overlay-container.quality-overlay-container
+       .quality-overlay-label[data-quality="1080p"]:where(...)
+   (specificity 0,5,0, background-image/-color !important) and
+     .mediaInfoOfficialRating { background-color: ... !important }
+   Plain rules lose. The counters below are one class higher
+   (0,7,0 / 0,6,0 / 0,1,1) and carry !important on the surface props
+   only. The :not([data-je-tag-styles-scope] *) gate mirrors JE's own
+   escape hatch: elements inside a JE "tag styles scope" keep JE's
+   styling — we only unify the default (unscoped) tags. JE's
+   [data-je-edge="flush"] rules deliberately zero the OUTER border of
+   corner-flush chips (specificity ~0,10,0 via :not(.cardScalable:has(...)));
+   we keep that: inner edges get the 0.22 hairline, flush outer edges
+   stay borderless (verified live: quality t/l transparent, r/b 0.22;
+   rating t/r transparent, l/b 0.22). */
+.je-tag-host.je-tag-host.je-tag-host.je-tag-host .quality-overlay-container .quality-overlay-label:not([data-je-tag-styles-scope] *) {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  background-image: none !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+.je-tag-host.je-tag-host.je-tag-host .rating-overlay-container .rating-tag:not([data-je-tag-styles-scope] *),
+.je-tag-host.je-tag-host.je-tag-host .age-rating-overlay-container .age-rating-tag:not([data-je-tag-styles-scope] *) {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  background-image: none !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  border-radius: 3px !important;
+  color: #fff !important;
+}
+.je-tag-host.je-tag-host .awards-overlay-container .awards-tag:not([data-je-tag-styles-scope] *) {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 3px !important;
+  outline: none !important;
+}
+/* Fallbacks for unscoped tags without a data-* token (JE base rules are
+   not !important, so plain rules suffice). */
+.je-tag-host .quality-overlay-label,
+.je-tag-host .rating-tag,
+.je-tag-host .awards-tag,
+.je-tag-host .age-rating-tag,
+.je-tag-host .status-tag,
+.je-tag-host .language-chip {
+  background: rgba(20, 20, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  color: #fff;
+}
+/* Caption tags (JE .je-tag-caption rules are not !important). */
+html .je-tag-caption .quality-overlay-label,
+html .je-tag-caption .rating-tag,
+html .je-tag-caption .awards-tag,
+html .je-tag-caption .age-rating-tag,
+html .je-tag-caption .status-tag {
+  background: rgba(20, 20, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+  color: #fff;
+}
+/* Maturity: beat JE's !important .mediaInfoOfficialRating background
+   (0,1,0) with html-prefixed !important (0,1,1); hero .age-rating has
+   its own #slides-container rule, beaten with html (1,1,1 > 1,1,0). */
+html .mediaInfoOfficialRating {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  color: #fff !important;
+}
+html #slides-container .age-rating {
+  background-color: rgba(20, 20, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+.mediaInfoOfficialRating {
+  border-radius: 3px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 6px;
+}
+
+/* C52. Red "TOP 10" corner chip on the two KefinTweaks Top 10 rows
+   (Phase 4.2). Scoped to the same section IDs as the consolidated Top 10
+   block (r57) and Top_10_Carousel_Fix.js. Host: .cardScalable::after —
+   .cardScalable is position: relative + overflow: hidden, and its
+   ::after is free. .card::before is the rank numeral (left gutter, z 0)
+   and .card::after is taken by the rank-10 shadow strip on nth-child(10),
+   so neither can host the chip. The chip is flush top-right with a
+   bottom-left radius (folded-ribbon feel) and clips to the card's 4px
+   corner. Colour choice: Netflix red #e50914 literal, NOT
+   var(--netfin-accent-red) (#ff4444, too light for a solid chip).
+   Font size in cqw resolves against the .card container's content box
+   (the poster width), so the chip scales with the card on mobile.
+   Collision handling: the top-right corner is occupied by JE's
+   .rating-overlay-container (rightGap 1px, dy 1px), so the rating tag
+   is hidden strictly inside these two rows; quality (top-left) and
+   awards (top-left, stacked) are untouched, and C19 New Badges sit
+   bottom-centre. No impact on cards[0] gutter padding (that lives on
+   .card padding-left, untouched here). TV excluded, matching the
+   consolidated block. */
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card .cardScalable::after {
+  content: "TOP\A 10";
+  white-space: pre;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: .45em .55em .35em;
+  background: #e50914;
+  color: #fff;
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  font-size: clamp(8px, 9cqw, 14px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  border-radius: 0 0 0 6px;
+  pointer-events: none;
+}
+:root:not(.layout-tv) :is([data-section-id="custom-1792455350614"], [data-section-id="custom-1792463008640"]) .itemsContainer > .card .cardScalable .rating-overlay-container {
+  display: none;
 }
