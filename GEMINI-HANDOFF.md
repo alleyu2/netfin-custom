@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C53**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C54**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r60"`, so next is `r61`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-28 r61"`, so next is `r62`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-27 r60`, 7,195 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-28 r61`, 7,204 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -231,3 +231,8 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
    so the 12px line is dead. Remove one if the owner wants a specific blur.
 6. **Login r54 (C44) not owner-tested.** Authentik now shows above Quick Connect via `order`; focus order on
    TV/keyboard is still DOM order (Quick Connect first), which can't be changed with CSS.
+7. ~~**Top 10 red corner chip:**~~ **Retired r61** — C52 removed; ranked rows rely on the giant numerals only
+   (C51 JE tags unaffected). ID kept as a tombstone for numbering continuity.
+8. **Hero billboard (r61, C53):** left-to-right + bottom-to-black scrim on `.gradient-overlay`, logo
+   drop-shadow/caps, synopsis clamped to 3 lines at 48ch. Owner to confirm on Pixel 11 Pro (mobile hero
+   geometry is add-on-absolute and was not re-verified in a fresh touch context).
