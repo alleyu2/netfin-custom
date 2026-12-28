@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-28 r61"; }
+:root { --netfin-build: "2026-12-28 r62"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7201,4 +7201,91 @@ html #slides-container .age-rating {
 }
 #slides-container .slide :is(.info-container, .genre) {
   text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+}
+
+/* C54. Netflix item detail page overhaul (r62). Verified live (r61,
+   1920x1080, Movie "Citizen Kane" + Series "13th"): JF12 detail DOM is
+   #itemDetailPage > .itemBackdrop (relative, 1910x637, no ::before/::after
+   on desktop) + .detailLogo (background-image div, centred) +
+   .detailPageWrapperContainer > .detailPagePrimaryContainer >
+   (.detailRibbon > .infoWrapper + .mainDetailButtons) and
+   .detailPagePrimaryContent > .detailSection (grid, 4 auto columns:
+   .detailSectionContent full-width, then .trackSelections /
+   .itemDetailsGroup in a 2-col row). Metadata: .infoWrapper >
+   .itemMiscInfo-primary (flex, mediaInfoItem row: year, runtime,
+   .mediaInfoOfficialRating [C51], starRatingContainer, critic rating).
+   Metadata groups: .itemDetailsGroup > .detailsGroupItem >
+   p.label + .focuscontainer-x > a.button-link (currently label white 600,
+   values #a0a0a0 — inverted vs the Netflix muted-label/bright-value
+   hierarchy). Buttons: .mainDetailButtons .btnPlay (NetFin red pill
+   rgb(204,0,0), radius 44.64px) + transparent 50% circle .detailButton
+   secondaries — same problem C48 fixed for the Media Bar.
+   NO 2-column synopsis/metadata split: .detailSection's grid is
+   auto-placement with no named areas and JE injects sections
+   (.je-mdblist-ratings-section, tmdb-reviews) into
+   .detailSectionContent; re-flowing the overview into a left column
+   would require redefining spans for all of those and fight C12's
+   centring. The centred stack is kept; C54 tightens hierarchy instead.
+   Backdrop dissolve lands on #000 (same html gradient band as C53).
+   #castCollapsible avatars (C49) and .detailImageContainer cards (C11)
+   are untouched. Episode rows: #listChildrenCollapsible .listItem
+   (container verified present; season expansion would not fire in
+   headless, so episode rows get hover only — no structural rules). */
+#itemDetailPage .itemBackdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .72) 14%, rgba(0, 0, 0, 0) 34%);
+  pointer-events: none;
+}
+#itemDetailPage .detailLogo {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .65));
+}
+#itemDetailPage .mainDetailButtons .btnPlay {
+  background: #fff;
+  color: #000;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  font-weight: 700;
+  padding: 10px 22px !important;
+}
+#itemDetailPage .mainDetailButtons .btnPlay::before { color: #000; }
+#itemDetailPage .mainDetailButtons .btnPlay:hover {
+  background: rgba(255, 255, 255, .75);
+}
+#itemDetailPage .mainDetailButtons :is(.detailButton:not(.btnPlay)) {
+  background: rgba(109, 109, 110, .7);
+  color: #fff;
+  border: 1px solid rgba(109, 109, 110, .7);
+  border-radius: 50%;
+}
+#itemDetailPage .mainDetailButtons :is(.detailButton:not(.btnPlay)):hover {
+  background: rgba(85, 85, 86, .9);
+  border-color: rgba(85, 85, 86, .9);
+}
+:root.layout-desktop #itemDetailPage .detailSectionContent .overview {
+  max-width: 60ch;
+  line-height: 1.5;
+}
+:root.layout-desktop #itemDetailPage .itemDetailsGroup .detailsGroupItem .label {
+  color: #999;
+  letter-spacing: .02em;
+}
+:root.layout-desktop #itemDetailPage .itemDetailsGroup .detailsGroupItem .focuscontainer-x {
+  color: #e5e5e5;
+}
+:root.layout-desktop #itemDetailPage .itemDetailsGroup .detailsGroupItem .focuscontainer-x a {
+  color: #e5e5e5;
+}
+:root.layout-desktop #itemDetailPage .itemDetailsGroup .detailsGroupItem .focuscontainer-x a:hover {
+  color: #fff;
+}
+:root.layout-desktop #itemDetailPage .itemMiscInfo-primary {
+  align-items: center !important;
+}
+#itemDetailPage #listChildrenCollapsible .listItem {
+  border-radius: 4px;
+}
+#itemDetailPage #listChildrenCollapsible .listItem:hover {
+  background: rgba(255, 255, 255, .08);
 }
