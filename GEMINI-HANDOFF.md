@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C55**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C56**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-28 r62"`, so next is `r63`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-28 r63"`, so next is `r64`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-28 r62`, 7,291 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-28 r63`, 7,352 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -241,3 +241,7 @@ Upstream classic-navbar v26.10.13 verbatim, plus:
    60ch. No 2-column split (grid auto-placement + JE-injected sections — see C54 comment). Season
    expansion would not fire in headless, so episode rows get hover only; owner to eyeball one season
    and the Pixel 11 Pro detail pages.
+10. **Search polish (r63, C55):** native `#searchPage` only (KefinTweaks has no enhanced-search DOM).
+    Input bar to dark translucent 4px with white focus ring; empty-state suggestion links become
+    C51 chips (white-fill hover, C48 pattern); section titles re-asserted to the C49 20px/500 tokens;
+    People cards (`.card[data-type="Person"]`) circular. No filter pills/tabs exist in the Search DOM.
