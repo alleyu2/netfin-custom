@@ -6884,21 +6884,23 @@ body:has(.MuiAppBar-root) #slides-container .button-container :is(.detail-button
   body:has(.MuiAppBar-root) #slides-container .button-container .play-button {
     padding: 10px 20px !important;
   }
-  /* The row is flexWrap: nowrap with fixed widths, so the wide
-     icon+text Trailer button pushed the row past the hero edge on
-     narrow phones. Drop the text on portrait phones: Trailer becomes
-     a 37px icon square like the other detail buttons. */
-  body:has(.MuiAppBar-root) #slides-container .button-container .trailer-button .trailer-text {
-    display: none;
-  }
-  body:has(.MuiAppBar-root) #slides-container .button-container .trailer-button {
-    width: 37px;
-    height: 37px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
+}
+/* Trailer icon-only on phones: the row is flexWrap: nowrap with fixed
+   widths, so the wide icon+text Trailer button pushed the row past the
+   hero edge on narrow phones. Scoped to .layout-mobile (not a px
+   breakpoint) — a Pixel 9 is 412 CSS px wide, so max-width: 400px
+   never matched it. Trailer becomes a 37px icon square like the other
+   detail buttons. */
+html.layout-mobile body:has(.MuiAppBar-root) #slides-container .button-container .trailer-button .trailer-text {
+  display: none;
+}
+html.layout-mobile body:has(.MuiAppBar-root) #slides-container .button-container .trailer-button {
+  width: 37px;
+  height: 37px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* C49. Card geometry tokens + 4px corners + row-title size (Phase 3B).
