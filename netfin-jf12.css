@@ -6023,7 +6023,7 @@ html body {
 /* C10. Build marker. In the browser console run
    getComputedStyle(document.documentElement).getPropertyValue('--netfin-build')
    to see which copy of this file the browser is actually using. */
-:root { --netfin-build: "2026-12-28 r64"; }
+:root { --netfin-build: "2026-12-28 r65"; }
 
 /* C11. Episode / backdrop-card item pages: bigger thumbnail.
    NetFin (from ElegantFin) shows a backdrop-shaped card on episode pages at
@@ -7404,5 +7404,20 @@ html #slides-container .age-rating {
        + 1.25em, the same terms as the card rule above) = the original
        PART B formula with the halved/un-halved app-bar var unified. */
     top: calc(var(--ef12-mediaBarHeight) + 1.25em + 0.5rem) !important;
+  }
+}
+
+/* C57. Hero height 62vh on desktop (r65). C56 moved the hero below the
+   nav (top 85.6px), but C22's 80vh height left only ~108px of the first
+   row visible at 1920x1080 (hero bottom 950, rows at 972) — the lower
+   section looked clipped below the fold. Netflix's billboard is ~62vh
+   and PART B's original --ef12-mediaBarHeight was 62vh; C22's 80vh only
+   opened picture space. Desktop >=70em: restore 62vh via
+   --netfin-mediaBarHeight (C22's single knob) — the container height
+   and the --ef12-mediaBarHeight rows coupling both resolve from it,
+   so the 22px hero-to-rows gap is preserved. Mobile/TV unchanged. */
+@media (min-width: 70em) {
+  :root.layout-desktop {
+    --netfin-mediaBarHeight: 62vh;
   }
 }
