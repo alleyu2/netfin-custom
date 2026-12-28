@@ -20,11 +20,11 @@ deploys by pasting files into GitHub. Follow these rules on every change:
    the CSS. If you cannot tell the cause (for example, you don't know the plugin's HTML), say so and ask the
    owner to right-click → Inspect and send a screenshot of the Elements/Styles panel. Do not guess at
    selectors and present them as certain.
-3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C49**), each with a
+3. **Put new rules in PART C** of `netfin-jf12.css`, numbered sequentially (next is **C53**), each with a
    comment explaining *why* it exists. Do not edit PART A2 or PART B (they are verbatim upstream copies).
    Edit PART A only to fix a genuine NetFin bug, and note it.
 4. **Bump the build tag** in C10 on every change to `netfin-jf12.css`:
-   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r59"`, so next is `r60`).
+   `:root { --netfin-build: "YYYY-MM-DD rN"; }` (current: `"2026-12-27 r60"`, so next is `r61`).
 5. **Deliver the complete file**, not a fragment, unless the owner asks for a snippet. The owner replaces the
    whole file on GitHub. Partial pastes caused version confusion before.
 6. **Check syntax.** Braces must balance; no rule may be left open. A single stray `}` or `{` silently breaks
@@ -63,7 +63,7 @@ deploys by pasting files into GitHub. Follow these rules on every change:
 
 | File | Status | Purpose |
 |---|---|---|
-| `netfin-jf12.css` | **Live**, build `2026-12-27 r59`, ~7,025 lines | The full theme |
+| `netfin-jf12.css` | **Live**, build `2026-12-27 r60`, 7,195 lines | The full theme |
 | `netfin-classic-navbar.css` | **Live** | Optional: server name as a pill like the library links |
 | `README.md` | Live | Public documentation of all changes |
 | `LICENSE` | GPL-3.0 | See open issue #1 in section 6 |
@@ -131,6 +131,8 @@ Hover red used in rules: `#ff4444` / `#ff3333`. Fonts: Rajdhani (body), Orbitron
 | C48 | Netflix hero Play & Info buttons (r58). Play (`.button-container .play-button`): white fill, black text/glyph, 1px white border, 4px radius, 700, 12px 28px padding (`!important` to beat C8), hover dims to rgba(255,255,255,.75). Info (`.detail-button`) and Trailer (`.trailer-button`): translucent rgba(109,109,110,.7), white glyphs, 4px radius, hover darkens to rgba(85,85,86,.9). Favourite/watchlist circle left as-is. Scoped to `#slides-container .button-container` — item-page buttons untouched. |
 | C49 | Card geometry tokens (r59, Phase 3B). `--netfin-card-radius: 4px`, `--netfin-card-gap: 0.5em`, `--netfin-row-title-size: 20px`, `--netfin-row-title-weight: 500` on `:root`. Radius on `.cardScalable` / `.cardImageContainer` / `.cardOverlayContainer` only — paper lists (`PART A .visualCardBox .cardScalable { border-radius: 0 !important }`) and Cast & Crew avatars (ID-scoped 50%, re-asserted) untouched. Library/detail `itemsContainer.vertical-wrap` gap 1em → 0.5em (widths come from `--cardWidth` calc, so column breakpoints are safe; Top 10 inners have no `.vertical-wrap`). Row titles 20px/500; custom rails need `.homePage .homeSectionsContainer [data-section-id] h2.sectionTitle` (0,4,1) to beat KefinTweaks homeScreen.css `(0,3,1)` + PART C `.sectionTitleTextButton > *` zeroing. |
 | C50 | Desktop-only card hover lift (r59, Phase 3B). Gated by `@media (hover: hover) and (pointer: fine)` + `:root.layout-desktop` — mobile/TV get zero lift. `.card-hoverable:hover/:focus-visible .cardScalable` → `scale(1.04)`, shadow, `z-index: 3`, 180ms `cubic-bezier(0.25, 0.8, 0.25, 1)`; `:active` → `scale(1.01)`/75ms. Clipping handled by balanced headroom on non-Top-10 `.emby-scroller` (`padding-block: 18px; margin-block: -18px`) — never `overflow-y: visible` on an `overflow-x: auto` scroller. Top 10 rows (`custom-1792455350614`, `custom-1792463008640`) excluded via `:not()` on both lift and headroom. Verified in harness (headless reports `pointer: none`, so lift was proven with a temporary ungated probe sheet): `matrix(1.04)`, `scrollHeight == clientHeight`, no edge clipping, leftmost card included. Reduced-motion disables transitions. |
+| C51 | Jellyfin Enhanced badge unification (r60, Phase 4.2). Live DOM: `.cardScalable > .je-tag-host` — slot 1 top-left `.quality-overlay-container > .quality-overlay-label` (+ `.awards-overlay-container > .awards-tag`), slot 2 top-right `.rating-overlay-container > .rating-tag`. All surfaces unified to `rgba(20,20,20,.78)`, 1px `rgba(255,255,255,.22)` hairline, 3px radius, white text (JE sizing kept). JE injects its own sheet after Custom CSS with `!important` tripled per-token rules (0,5,0) — counters use 4×/3× `.je-tag-host` (0,7,0/0,6,0) with `!important`, gated by `:not([data-je-tag-styles-scope] *)` to respect JE's opt-out; JE `[data-je-edge="flush"]` outer-edge transparency kept (inner hairline only). Maturity `.mediaInfoOfficialRating` / hero `#slides-container .age-rating` beaten with `html`-prefixed `!important` (0,1,1 / 1,1,1). No overlap with C19-C21 New Badges (bottom-centre). |
+| C52 | Red "TOP 10" corner chip (r60, Phase 4.2). Scoped to `custom-1792455350614` + `custom-1792463008640` only. Host `.cardScalable::after` (free; `.card::before` = rank numeral, `.card::after` = rank-10 shadow strip) — stacked `"TOP\A 10"`, Netflix red `#e50914` literal (not `--netfin-accent-red` #ff4444), `clamp(8px, 9cqw, 14px)`, flush top-right, `0 0 0 6px` radius, z 4. JE `.rating-overlay-container` hidden strictly inside these two rows (corner collision); quality/awards untouched; `cards[0]` gutter padding untouched. |
 ### `netfin-classic-navbar.css`
 
 Upstream classic-navbar v26.10.13 verbatim, plus:
